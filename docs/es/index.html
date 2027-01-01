@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Okhotsk ni Kiyu - desensamblado comentado</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Okhotsk ni Kiyu">
+  <p class="claim">La novela policiaca que <b>Yuji Horii</b> escribi&oacute; un a&ntilde;o antes de <em>Dragon Quest</em>. Aqu&iacute; est&aacute; <b>entera en espa&ntilde;ol</b>: los 588 mensajes, los 75 dibujos, la soluci&oacute;n paso a paso y los autores que cogen el tel&eacute;fono.</p>
+  <p class="ficha"><b>ASCII, 1985</b> - <b>Guion de Yuji Horii</b> - dos cintas, cinco partes - <b>1.542 l&iacute;neas de BASIC</b> - <b>MSX</b> - Volcado <b>899464bb...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>Aqu&iacute; no hay capturas de otro emulador.</b> Cada imagen sale de <b>leer las cintas</b> o de <b>ejecutarlas</b> en un emulador nuestro.</p>
+<nav><a href="EL-JUEGO.html">El juego</a><a href="LA-INVESTIGACION.html">La investigaci&oacute;n</a><a href="EL-GUION.html">El guion</a><a href="LOS-DIBUJOS.html">Los dibujos</a><a href="EL-SONIDO.html">El sonido</a><span style="opacity:.35">|</span><a href="SECRETOS.html">Secretos</a><span style="opacity:.35">|</span><a href="POR-DENTRO.html">Por dentro</a><a href="../" style="margin-left:auto;color:var(--oro)">In English</a></nav>
+<section id="numbers">
+  <h2>La cinta en cifras</h2>
+  <div class="cifras"><div class="cifra"><b>100 %</b><span>del binario explicado</span></div><div class="cifra"><b>110</b><span>rutinas con nombre</span></div><div class="cifra"><b>1.542</b><span>líneas de BASIC, todas explicadas</span></div><div class="cifra"><b>42.198</b><span>bytes de programa</span></div><div class="cifra"><b>92.865</b><span>bytes de datos</span></div><div class="cifra"><b>0</b><span>bytes sin identificar</span></div></div>
+</section>
+<section id="pages"><h2>Lo que hay dentro</h2><div class="hall"><h3>El juego</h3><ul><li><a href="EL-JUEGO.html">El juego</a>: diez &oacute;rdenes y un ayudante.</li><li><a href="LA-INVESTIGACION.html">La investigaci&oacute;n</a>: resuelta, paso a paso.</li><li><a href="EL-GUION.html">El guion</a>: 588 mensajes, traducidos.</li><li><a href="LOS-DIBUJOS.html">Los dibujos</a>: los 75.</li><li><a href="EL-SONIDO.html">El sonido</a>: cuatro, en MP3.</li></ul></div><div class="hall"><h3>Curiosidades</h3><ul><li><a href="SECRETOS.html">Secretos</a>: los autores cogen el tel&eacute;fono.</li></ul></div><div class="hall"><h3>Por dentro</h3><ul><li><a href="POR-DENTRO.html">Por dentro</a>: cinco programas BASIC.</li></ul></div></section>
+<footer><p>Esto es trabajo de documentación y preservación: el código y los gráficos siguen siendo de sus autores y de ASCII, y la imagen de la cinta no se distribuye.</p></footer>

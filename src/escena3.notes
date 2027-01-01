@@ -1,0 +1,168 @@
+# B linea titulo de un bloque; R linea nombre de una rutina; C linea o desde-hasta, que hace; V variable, que guarda
+B 1 EL ARRANQUE
+C 1 La orden con la que el autor lo grababa: act3msx.bas
+C 10 Reserva la memoria desde A600h para los mensajes, el codigo y los dibujos
+C 25 CTRL y STOP no paran el programa: solo pita
+C 30-60 Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+C 70-80 La pantalla de dibujos, y un canal para escribir en ella
+C 100 Los menus
+C 110-120 Los cincuenta y dos nombres de cosas y los diez verbos
+C 130 Se empieza en Shiretoko Goko, ante el cuarto muerto
+B 140 CADA SITIO
+C 140 Donde esta el dibujo de este sitio
+C 150 El lago Mashu, sin Makiko, si ya se ha hablado con ella
+C 160 Los dibujos. El doce no lleva: por ahi no se pasa
+C 170 Lo dibuja, y mira que verbos valen
+C 180-200 Shun dice donde estais
+C 210 El mensaje de llegada
+C 220 Con las seis pistas del caso, el encargado de la Marimoya sabe ya algo nuevo: el doce es el once, otra vez
+C 230-240 Y alguno lleva un segundo mensaje
+C 250 Que mensaje en cada sitio
+B 260 LA PREGUNTA
+C 260-270 "Jefe?": espera un verbo
+C 290 A la rutina de cada verbo
+C 310 En Todowara cuenta cuantos verbos distintos se han usado
+C 320-330 A otro sitio, o a por otra orden
+B 340 IR
+R 340 ir
+C 340 De Todowara no se va uno asi como asi
+C 350-400 Los sitios de siempre y los que se hayan descubierto
+C 410-420 El elegido. El doce, Notsuke, es el trece
+C 430 De los demas se sale sin mas
+C 440-450 Al irse del lago, Makiko le llama... y se queda en nada
+C 460 Que sitios se ofrecen desde cada uno
+B 470 REGISTRAR
+R 470 registrar
+C 470 Las cosas de cada sitio y el mensaje de la primera. En el lago, ademas, Makiko
+C 480-510 En Shiretoko Goko: el cadaver, la causa y la ropa; al ver la causa aparece la media
+C 530-570 En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+C 580-600 En el lago Kussharo
+C 610-640 El cartel de los marigoke, el musgo redondo que flota en la orilla, escrito encima del dibujo. Es la pista que resuelve un crimen
+C 650-660 En la posada Marimoya
+C 680 En los demas, la rutina comun
+C 690-710 EN TODOWARA: cuando se han probado ocho verbos distintos, el cuerpo se mueve: no estaba muerta. Y al hospital
+C 720-730 Las cosas y los mensajes
+B 740 BUSCAR
+R 740 buscar
+C 740 En Goko y en el aparcamiento va aparte
+C 750-790 La mujer del pelo largo, el coche y lo que haya en cada sitio
+C 800-850 Lo que contesta. En Hakodate, la calle del registro no existe
+C 860-870 La posada Marimoya: se encuentra en el lago Akan
+C 880-890 En Goko y en el aparcamiento
+B 900 SONDEAR
+R 900 sondear
+C 900 En el lago, si Makiko ya se ha ido, no hay nadie
+C 910-920 Un mensaje por sitio
+B 930 PREGUNTAR
+R 930 preguntar
+C 930 Segun donde este
+C 940 No hay a quien
+C 950-980 A la del puesto: si ya ha reconocido al muerto, habla de la pareja y de donde venian
+C 990 Para la gente en general esta SONDEAR
+C 1000-1040 Al marinero: por el muerto y, luego, por Todowara
+C 1050-1090 Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+C 1100-1130 A la duena de la Kagaya: saca el registro
+C 1140-1150 En Hakodate, por el barrio de Hotaru
+C 1160 Al fotografo del lago Akan
+C 1170-1190 A Makiko: Shun se pone nervioso
+C 1210 En la Marimoya, antes
+C 1220-1260 Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+B 1270 EN EL HOSPITAL
+C 1270-1290 Tres preguntas a Tokuko Ono: por que le mato, por que un nombre falso, y los otros tres muertos
+C 1300-1310 Fuera de la habitacion, Shun repasa el caso
+C 1320-1350 La contrasena de la escena 4, disimulada, y un reto: podra con el culpable?
+C 1360 Y aqui se queda
+B 1370 COGER
+R 1370 coger
+C 1370-1380 Sin camara no hay fotos
+C 1400 Segun donde este
+C 1410-1460 En Goko: la foto A, del muerto; la media, no
+C 1470-1490 Una foto al marinero: la camara acaba en el suelo y se rompe
+C 1500-1530 En la tienda no dejan hacer fotos
+C 1540 El banderin: 300 yenes
+C 1550 Y otro, y otro... Shun lleva la cuenta
+B 1560 MIRAR
+R 1560 mirar
+C 1560 Segun donde este
+C 1570-1600 El cadaver, el puesto, la tienda y el banderin
+C 1610-1670 Los lagos; el agua, clara como los ojos de Makiko
+B 1680 ENSENAR
+R 1680 ensenar
+C 1680-1740 Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+C 1750 Segun donde este
+C 1760-1780 A la del puesto
+C 1800 Al marinero: el muerto estuvo ahi el dia antes, solo
+C 1820 Al de la tienda: venia con una mujer
+C 1840 A la duena de la Kagaya
+C 1860 Al fotografo
+C 1870-1880 A Makiko
+C 1900 En la Marimoya. Shiraki no fue, pero unos mafiosos preguntaron por el
+C 1920 La foto B: era ella
+B 1930 LLAMAR A ALGUIEN
+R 1930 llamar
+C 1930 En Todowara, a la policia del distrito
+C 1940 Aqui no hay a quien
+C 1950-1980 En la pension: al encargado o a una geisha, si ya se sabe de la pareja
+C 1990-2000 El encargado, con su dibujo: les oyo discutir, y la mujer nombro la Marimoya
+C 2010 La geisha, con el suyo
+C 2020-2030 Y una musica de fiesta
+C 2035 Espera a que acabe
+C 2040 Shun bebe, baila y se arrepiente: tres horas perdidas
+C 2060-2100 En Goko: a los recien casados que encontraron el cuerpo
+C 2110-2120 El verbo TELEFONEAR: aqui no hay telefono, o no hace falta
+R 2110 telefonear
+B 2130 LO ELEGIDO EN EL MENU
+R 2130 elige_y_contesta
+C 2130-2150 Saca el menu, y el mensaje que toca
+R 2170 que_verbos_valen
+C 2170 En el hospital, solo PREGUNTAR
+C 2180-2230 Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+B 2240 LOS MENUS Y EL TECLADO
+R 2240 menu_de_verbos
+C 2300-2310 SW a 1: es el menu de verbos; lo que sobra, a cero
+R 2340 menu_de_cosas
+C 2390 El nombre de la cosa
+C 2420 SW a 0: es el menu de cosas
+R 2460 espera_respuesta
+C 2470 Nada elegido todavia
+R 2490 mira_teclado_y_mando
+C 2490 Con J se pasa al mando
+C 2520 J: a partir de ahora, con el mando
+C 2550-2560 El 0 es el diez. Verbos o cosas
+C 2580 La cosa elegida, y la escribe
+C 2730 La cosa que tiene el asterisco
+C 2870 Recupera el sitio de la pantalla
+R 2950 espera_el_boton
+C 2950 El letrero de apretar la barra
+C 2980-2990 Los trece sitios
+C 3000-3040 Y los nombres de las demas cosas
+R 10000 al_parar
+V A$ la contrasena, y el acompanamiento de la musica
+V CB la camara esta rota
+V HY los recien casados ya han hablado
+V K0 le han nombrado la pension Kagaya
+V K1 le han nombrado Hakodate
+V K2 sabe de la mujer del pelo largo
+V K3 le han nombrado Todowara
+V K4 ha encontrado la Marimoya
+V K5 le han nombrado la Marimoya
+V K6 el marinero puede hablar de Todowara
+V K7 el de la tienda puede hablar de la pension
+V KM ha visto el cartel del musgo
+V M1 la del puesto ha reconocido al muerto
+V M2 el marinero le ha reconocido
+V M3 el de la tienda le ha reconocido
+V M4 la duena de la Kagaya le ha reconocido
+V M5 el de la Marimoya ha visto la foto de Shiraki
+V MI ya ha hablado con Makiko
+V MK ha estado en la Marimoya
+V MV adonde se va
+V MX la columna donde se escribe
+V MY la linea donde se escribe
+V P1 tiene la foto A
+V P2 tiene la foto B
+V PB cuantos banderines ha comprado
+V S1 ha visto la media del cuello
+V SM el fotografo ha visto la foto
+V UK sabe que el barrio de Hotaru no existe
+V YT la duena ha sacado el registro

@@ -1,0 +1,308 @@
+# B linea titulo de un bloque; R linea nombre de una rutina; C linea o desde-hasta, que hace; V variable, que guarda
+B 0 EL ARRANQUE
+C 0 La orden con la que el autor lo grababa: act1msx.bas
+C 1 Reserva la memoria desde A900h para los mensajes, el codigo y los dibujos; casi todo son enteros
+C 2 Quitado: lo que impediria parar el programa con CTRL y STOP
+C 5 Las teclas de funcion, vacias
+C 40 Los verbos, las cosas que se pueden nombrar, y los que salen en cada menu
+C 41-43 Las tres rutinas en codigo maquina: el mensaje numero N, un texto, y un dibujo
+C 44 Y una de la BIOS: olvida las teclas ya pulsadas
+C 130 Pantalla de texto
+C 140-190 La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+C 270 El principio de la partida
+C 280 La pantalla de dibujos, y un canal para escribir en ella
+C 290 Los cuarenta nombres de cosas
+C 300 Los diez verbos. Se empieza en la escena 1
+C 310 "~": limpia la zona del texto
+B 320 CADA SITIO
+C 320 Aqui se vuelve cada vez que se cambia de sitio
+C 330 Que verbos valen aqui
+C 340 Ya ha estado en la puerta del Le Blanc: se puede volver
+C 350 Kuroki dice donde estais
+C 370 Los nueve sitios: el puerto, Takadanobaba, la calle Sakae, Le Blanc, Akemi, Emmy, Luna, la pension y su habitacion
+C 380-400 Dibuja el sitio
+C 410 Donde esta el dibujo de cada uno
+C 420-451 Lo que dicen al llegar
+B 460 LA PREGUNTA
+C 460 Aqui se vuelve tras cada orden
+C 470 Nueve ordenes con Emmy, y se va: aparece otra vez Akemi
+C 480 Escribe el menu de verbos
+C 490 "Jefe?": espera un verbo
+C 500 El verbo elegido
+C 510 Akemi se ha enfadado al ver la placa: solo vale irse o llamar a otra
+C 520-530 A la rutina de cada verbo: ir, registrar, buscar, sondear, preguntar, coger, mirar, ensenar, llamar y telefonear
+C 540 Se ha arrepentido
+C 550-560 Cuantas ordenes lleva con el portero, y con Emmy
+C 570 Un mensaje ha mandado a otro sitio
+C 580 Hay que volver a dibujar
+C 590 Y a por otra orden
+R 600 akemi_protesta
+C 600 Una de cada seis veces, el mensaje 125
+C 610 Las otras, una de cinco
+C 620-630 Largate, viejo verde, que grito...
+B 640 IR
+C 640 El verbo IR
+R 650 ir
+C 650 Segun donde este
+C 660 Sin haber visto el folleto no se sabe adonde ir
+C 670-740 Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+C 750 Aun no toca
+B 760 REGISTRAR
+C 760 El verbo REGISTRAR
+R 770 registrar
+C 770 Segun donde este
+C 780-860 Que cosas se ofrecen; algunas, solo si ya han aparecido
+C 870 Al menu
+B 880 BUSCAR
+C 880 El verbo BUSCAR
+R 890 buscar
+C 890 Segun donde este
+C 900-940 Que cosas se ofrecen
+C 950 Emmy no entiende
+B 960 SONDEAR
+C 960 Preguntar a la gente en general
+R 970 sondear
+C 970 Segun donde este
+C 980-990 No hay nadie, o nadie sabe nada
+C 1000 En la calle Sakae, con el dato de Luna, un peaton dice donde esta la pension Takada
+C 1010 El portero nombra a Emmy: desde ahora se puede preguntar por ella
+C 1020-1040 Para uno solo esta el verbo PREGUNTAR
+B 1050 PREGUNTAR
+C 1050 El verbo PREGUNTAR
+R 1060 preguntar
+C 1060 Segun donde este
+C 1070-1080 No hay a quien
+C 1090-1100 Al portero: por el muerto y, si ya la han nombrado, por Emmy
+C 1110-1130 A Akemi: por el muerto, Emmy y Luna
+C 1140 Emmy contesta cualquier cosa
+C 1150 Luna no cuenta nada si no ha visto la foto
+C 1160 Y si la ha visto, habla de la pension Takada: ya se puede buscar
+B 1170 COGER
+C 1170 El verbo COGER, que tambien es hacer fotos
+R 1180 coger
+C 1180 Segun donde este
+C 1190-1220 En el puerto: la ropa, el folleto y la foto del muerto
+C 1230-1240 En la calle no hay nada que coger
+C 1250 Con Akemi: su foto, la cerveza o el sosten
+C 1260 Emmy se niega
+C 1270 Con Luna, lo mismo que con Akemi
+B 1280 MIRAR
+C 1280 El verbo MIRAR
+R 1290 mirar
+C 1290 Segun donde este. Con las chicas iria a la 1650, que no existe; pero ahi no se ofrece MIRAR
+C 1300-1310 En el puerto: el cadaver, lo de alrededor y, si ha salido, el folleto
+C 1320 Solo el folleto lleva dibujo
+C 1330 El folleto
+C 1340 Ya sabe adonde ir
+C 1350 El dibujo del folleto de Le Blanc
+C 1360 El telefono, escrito encima: 486-8086, como el procesador. Espera, y vuelve a dibujar el sitio
+C 1370-1390 En Takadanobaba se puede volver a mirar
+C 1400-1420 Y en la calle Sakae
+C 1430-1440 Nada que llame la atencion
+C 1450-1460 En la habitacion: el bolso y, si ya la ha encontrado, la postal
+C 1470 No era la postal
+C 1480 LA POSTAL: se acaba la primera cara
+C 1490 El dibujo de la postal: Bunkichi Masuda, de Kushiro
+C 1500 Kuroki se entusiasma: ya hay nombre y direccion
+C 1505 El titulo, a toda pantalla, con su musica
+C 1506 Espera el boton
+C 1510-1530 La contrasena de la cara siguiente, disimulada: a cada letra le faltan 96
+C 1531 Sigue en la escena 2
+C 1732 Y aqui se queda
+B 1740 ENSENAR
+C 1740 El verbo ENSENAR
+R 1750 ensenar
+C 1750 Segun donde este
+C 1760 Para mirar uno mismo esta MIRAR
+C 1770 A la gente de la calle
+C 1780-1790 Al portero
+C 1800 Por la foto se acuerda: lo atendio Luna. Ya se puede llamar a Luna
+C 1810 La placa, nada mas llegar: el mensaje 94
+C 1820 La placa, mas tarde
+C 1830 Otra orden
+C 1840 A Akemi: con la placa se enfada
+C 1850 A Emmy, nada
+C 1860 A Luna: con la foto habla
+C 1870-1880 A la duena de la pension
+C 1890 Con la foto le reconoce, y pasais a la habitacion
+C 1900 Con la placa, pregunta que ha pasado
+C 1910 Otra orden
+R 1920 que_puede_ensenar
+C 1920 La placa y, si la ha hecho, la foto del muerto
+C 1930 Listo
+B 1940 LLAMAR A ALGUIEN
+C 1940 El verbo LLAMAR
+R 1950 llamar
+C 1950 Segun donde este
+C 1960-1980 En el puerto: al que encontro el cadaver
+C 1990-2000 El senor Takano, con su dibujo
+C 2010-2030 Lo que cuenta: el cuerpo flotaba, y aviso a la policia
+C 2040 En la calle nadie acude
+C 2050-2060 Al portero se le puede pedir a Emmy o a Luna, si ya han salido
+C 2070-2090 Los demas no vienen
+C 2100 Que venga Emmy
+C 2110 Que venga Luna
+C 2120 Otra orden
+C 2130-2150 Con Akemi: a Emmy o a Luna
+C 2160-2170 Con Emmy: a Akemi o a Luna
+C 2180 Con Luna: a Akemi o a Emmy
+C 2190-2210 Lo elegido
+C 2220-2240 Cambia de chica
+C 2250 Otra orden
+B 2260 LO ELEGIDO EN EL MENU
+C 2260 La rutina que usan todos los verbos
+R 2270 elige_y_contesta
+C 2270 Saca el menu y espera. F es cual, desde cero
+C 2280 Y M$, su letra
+C 2290 Ir al Le Blanc habiendo estado ya: directo a la puerta
+C 2300 Registrar el sosten tiene su mensaje
+C 2310 Lo que sigue es solo de COGER
+C 2320 La foto ya estaba hecha
+C 2330 Foto del muerto, sin folleto en la lista
+C 2340-2350 El sosten, a Akemi y a Luna
+C 2360 Mirar la postal: lo que acaba la cara
+C 2370 Lo que sigue es solo de ENSENAR
+C 2380 A la gente, la foto
+C 2390 Con el portero y la duena contesta la rutina del verbo
+C 2400 Y al llamar, tambien
+C 2410 El mensaje que toca. Si devuelve un numero, es el sitio adonde se va
+C 2420 De la calle Sakae al Le Blanc
+C 2430 Lo que sigue es solo de REGISTRAR
+C 2440 La ropa del muerto: aparece el folleto
+C 2450 El cadaver: le mataron de un tiro
+C 2460-2480 Cachear al portero, a Akemi y a Luna
+C 2490 El bolso: aparece la postal
+C 2500 Lo que sigue es solo de BUSCAR
+C 2510-2520 Buscar a quien lo vio; y buscar el Le Blanc
+C 2530 La foto del muerto, hecha
+C 2540 Luna ha visto la foto
+C 2550 Akemi ha visto la placa
+C 2560 Otra orden
+B 2570 EL TELEFONO
+C 2570 El verbo TELEFONEAR
+R 2580 telefonear
+C 2580-2590 A que numero? Olvida las teclas de antes
+C 2600 Espera las cifras, hasta INTRO o diez
+C 2630 Se ha arrepentido
+C 2640 Cuantas cifras lleva
+C 2650 Empieza por cero y es corto: comunica
+C 2660 Demasiado largo: no existe
+C 2670 Demasiado corto, y no es el 110
+C 2680 Da tono. El 486-8086 es el del folleto
+C 2690-2710 El encargado de Le Blanc: por telefono no dice nada
+C 2720 El 110, la policia: contesta el jefe superior
+C 2740 Cualquier otro: suma la primera cifra y la ultima, y se queda con la de la derecha
+C 2750-2760 Con ella elige quien contesta
+C 2770 Diez apellidos. Al menos cinco son de los autores, que firman al final de la cinta
+C 2780 El numero marcado no existe
+C 2790 Cuatro pitidos, y Kuroki pide seriedad
+R 2910 tono_de_llamada
+C 2910-2930 Tres timbrazos, encendiendo y apagando la voz A
+B 2940 LOS MENUS
+C 2940 Que verbos valen
+R 2950 que_verbos_valen
+C 2950-3000 Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+C 3010 V, cuantos han quedado
+R 3020 menu_de_verbos
+C 3020 "`": borra la columna del menu
+C 3030-3060 Un numero y el verbo en cada linea
+C 3070 Con el mando, un asterisco en el primero
+C 3080-3110 SW a 1: es el menu de verbos; lo que sobra, a cero
+C 3120 El menu de cosas
+R 3130 menu_de_cosas
+C 3130 Cuantas hay
+C 3140 De cada letra, que cosa es
+C 3150-3190 Un numero y la cosa en cada linea
+C 3200 Con el mando, un asterisco en la primera
+C 3210 SW a 0: es el menu de cosas
+C 3220-3240 Adonde? A quien? Que?
+B 3250 ESPERAR UNA TECLA
+R 3250 espera_respuesta
+C 3250 Olvida las teclas de antes
+R 3260 hasta_que_elija
+C 3260-3280 Hasta que haya algo elegido, o se arrepienta
+R 3290 mira_teclado_y_mando
+C 3290 Con J se pasa al mando
+C 3300-3310 Mira el teclado
+C 3320 J: a partir de ahora, con el mando
+C 3330 C: se arrepiente
+C 3332 INTRO acaba el numero de telefono
+C 3340-3350 Solo valen las cifras; el 0 es el diez
+C 3360 Segun que menu sea
+C 3370-3380 La cosa elegida, y la escribe
+C 3390-3400 El verbo elegido, y lo escribe
+C 3410 Ocho vueltas sin nada, y sale
+C 3420 Listo
+C 3421-3422 Otra cifra del telefono
+C 3430 Tapa los numeros del menu
+C 3450-3470 El asterisco en el primero
+C 3480 La palanca y el boton del mando 1
+C 3490 J: otra vez con el teclado
+C 3495 C o el segundo boton: se arrepiente
+C 3500-3510 Nada, o solo la palanca
+C 3520-3530 El boton: el que tiene el asterisco
+C 3540-3600 Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+C 3610-3660 Hacia abajo, lo mismo
+C 3670-3690 Cinco vueltas, y sale
+C 3700-3750 Otra vez con los numeros
+B 3760 ESPERAR Y LAS LISTAS
+C 3760 Espera el boton
+R 3770 espera_el_boton
+C 3770 "|" es un cambio de linea
+R 3780 boton_sin_letrero
+C 3780-3793 La barra o el boton
+C 3870-3950 Los nombres de las cosas, en el orden de sus letras
+C 3960 Los diez verbos
+R 10000 al_parar
+C 10000 Lo que haria CTRL y STOP: pitar
+R 20000 musica_del_titulo
+C 20000-20050 Las tres voces, tres compases por linea
+C 20060 Ya
+V A lo que devuelve un mensaje: 0, nada; otra cosa, el sitio adonde se va
+V A$ la contrasena, y las protestas de Akemi
+V BA el numero del primer mensaje de la lista
+V C se ha arrepentido
+V C4 ordenes dadas ante el portero
+V C6 ordenes dadas ante Emmy
+V CH ha visto el folleto
+V CT ha salido el folleto
+V EK le han hablado de Emmy
+V F lo elegido
+V HH ha mirado la postal
+V HT ha salido la postal
+V I cuenta
+V I$ la tecla, o un nombre
+V J se juega con el mando
+V K hay que volver a dibujar
+V KK se sabe como murio
+V L cuantas cifras, o cual
+V LK ha estado ante el portero
+V M$ la letra de lo elegido
+V O cuantas cosas hay en el menu
+V O$ los nombres de las cosas
+V OS que cosa va en cada linea
+V PA donde esta el dibujo
+V PA$ donde esta el dibujo, en texto
+V PR$ las cosas que se ofrecen, una letra cada una
+V PT Akemi ha visto la placa
+V RK le han hablado de Luna
+V RP Luna ha visto la foto
+V S la palanca, o el boton
+V SC donde esta
+V SL en que linea esta el asterisco
+V ST tiene la foto del muerto
+V SW que menu es: 1, verbos; 0, cosas; 2, un telefono
+V T el boton
+V TM vueltas sin que pase nada
+V TN$ el numero de telefono
+V TP sabe donde esta la pension
+V TR Luna ha hablado de la pension
+V U lo que devuelve un dibujo; no se usa
+V U$ lo que devuelve un texto; no se usa
+V V cuantos verbos hay en el menu
+V V$ los verbos
+V VC el verbo elegido
+V VS que verbo va en cada linea
+V X espera
+V Y espera
+V Z espera

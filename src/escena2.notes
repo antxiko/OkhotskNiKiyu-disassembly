@@ -1,0 +1,212 @@
+# B linea titulo de un bloque; R linea nombre de una rutina; C linea o desde-hasta, que hace; V variable, que guarda
+B 10 EL ARRANQUE
+C 10 La orden con la que el autor lo grababa: act2msx.bas
+C 25 CTRL y STOP no paran el programa: solo pita
+C 40-70 Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+C 80 Las senales que pasan de una orden a otra van en la memoria, hacia abajo desde DDFFh
+C 90 Los menus
+C 100 La pantalla de dibujos, y un canal para escribir en ella
+C 120-140 Otra vez las mismas rutinas
+C 150 Los cincuenta y cinco nombres de cosas
+C 160 Los diez verbos, y las senales a cero
+C 170 Los seis sitios que se conocen de entrada: Kushiro, Okawacho, Abashiri, el lago Mashu, el Akan y el Kussharo
+C 180 Ni se sabe como se llama la chica, ni se ha encontrado a la familia Masuda
+B 190 LA LLEGADA
+C 190-200 El aeropuerto: Shunsuke Saruwatari, de la policia de Hokkaido, sera el ayudante
+C 210-230 El despacho del inspector jefe Yamabe, que habla de una banda: Hokuryukai
+B 240 CADA SITIO
+C 240 Dibuja el sitio
+C 250 Donde esta el dibujo de cada uno de los doce
+C 260 Que verbos valen. La primera vez, Shun pide ordenes
+C 270 Shun dice donde estais
+C 280 Con haber pasado por Kitahama, el cadaver del puerto de Abashiri saldra enseguida
+C 290 En Susukino ya se conoce el Koropokkuri
+C 300-340 Lo que dicen al llegar a casa de Shinji, al puerto, a Monbetsu, a Susukino y al Koropokkuri
+C 350 Este sitio ya se ha visitado
+B 360 LA PREGUNTA
+C 360 Escribe el menu de verbos
+C 370 Lo que sigue solo pasa en Abashiri
+C 380 Habiendo estado en la playa de Kitahama, a la cuarta orden: OTRO CADAVER, en el puerto de Abashiri
+C 390 Sabiendo lo del hombre de Kitahama, a la cuarta orden: aparece muerto en la playa
+C 400 En el puerto, con la tarjeta y la foto: llega el secretario Sakaguchi
+C 410 Lo que hace falta para acabar: Monbetsu, sondear en Abashiri, el Koropokkuri, el lago Mashu, la foto a Sakaguchi y el nombre de la chica
+C 420 Y cinco ordenes despues, en Abashiri, la llamada que cierra la escena
+C 430 "Jefe?": espera un verbo
+C 440 En Kitahama, tras sondear, cualquier orden que no sea irse lleva a la playa
+C 480 Un mensaje o una orden ha mandado a otro sitio
+B 500 IR
+R 500 ir
+C 500-520 Se ofrecen los sitios conocidos y los ya visitados
+C 530 El sitio elegido. Salir de Sakaguchi cierra lo suyo
+C 540 Al Akan y al Kussharo todavia no hay por que ir
+C 550 Ya se ha movido del principio
+R 560 anade_el_sitio
+C 560 Todos menos aquel en el que esta
+B 580 REGISTRAR
+R 580 registrar
+C 580 Segun donde este
+C 590-610 En Kushiro, Okawacho y Abashiri
+C 620-630 En Kitahama y en la playa: el cadaver y la causa
+C 650 En el puerto de Abashiri: el cadaver, y lo que vaya saliendo: la cartera y la tarjeta
+C 660 Ya esta Sakaguchi
+C 670 Espera lo elegido
+C 680-690 La ropa: aparecen la cartera y el tarjetero. El tarjetero: la tarjeta de Shiraki
+C 700 El mensaje que toca
+C 710-740 El lago Mashu, Monbetsu, Susukino y el Koropokkuri
+B 750 BUSCAR
+R 750 buscar
+C 750 Segun donde este
+C 760 La estacion
+C 770-790 En Okawacho, la casa de Masuda: la primera vez hay que preguntar a la vecina
+C 810-850 Kitahama, la playa, la casa de Shinji, el puerto y Sakaguchi
+C 860-870 En Monbetsu
+C 880 El hombre ya se ha ido
+C 890-900 UN DESCONOCIDO se acerca: le han pagado por avisar si llega un tal Tetsuji. Y se va
+C 910 En el Koropokkuri
+B 920 SONDEAR
+R 920 sondear
+C 920 Un mensaje por sitio
+C 930 En Kushiro, tras volver, nadie sabe nada
+C 940 Cuenta para acabar
+C 950 En Okawacho, sabiendo del prestamo, la vecina critica a Masuda
+C 960 En Kitahama, tras sondear, hay un cadaver en la playa
+C 970 Lo que dicen
+C 980 Que mensaje en cada uno
+B 990 PREGUNTAR
+R 990 preguntar
+C 990 Segun donde este
+C 1000 No hay a quien
+C 1010-1030 A la mujer de Masuda: si ya ha visto la postal, cuenta los 500.000 yenes de un tal Iijima, de Kitahama
+C 1040 O a la gente
+C 1050-1060 En Kitahama
+R 1070 todos_a_la_playa
+C 1070 Ha aparecido el cuerpo de Iijima: se conoce la playa
+C 1080-1090 En la playa: a la gente, que nombra a su hijo Shinji, y al forense
+C 1110-1130 A Shinji: su edad, lo que le pasaba a su padre, y Gen
+C 1140 Gen trabaja en Susukino; y el padre hablaba de Monbetsu: se conocen los dos sitios
+C 1160 A Sakaguchi
+C 1170-1190 A la chica del lago Mashu: su nombre, Makiko Nomura, y su edad
+B 1220 COGER
+R 1220 coger
+C 1220 Segun donde este
+C 1230-1250 Kushiro: una foto de la ciudad, una sola vez
+C 1270 Okawacho: una foto, o la ropa tendida
+C 1280-1340 Abashiri y Kitahama: una foto, una sola vez en cada una
+C 1360-1380 En la playa y en casa de Shinji: la foto de Iijima, en vida
+C 1400-1420 En el puerto: la foto de Shiraki
+C 1430-1440 A la chica del lago: no quiere fotos
+C 1450-1460 En Monbetsu y en el Koropokkuri, nada
+B 1470 MIRAR
+R 1470 mirar
+C 1470 Segun donde este
+C 1480-1520 El estado de la gente, el mar de Ojotsk, el catalejo de cien yenes y la fiesta de Monbetsu
+B 1530 ENSENAR
+R 1530 ensenar
+C 1530 Segun donde este
+C 1550-1580 A la mujer de Masuda: la postal o la foto. La segunda vez, con la casa encontrada, lo repite
+C 1590 Si, es mi marido
+C 1600 A la gente de Kitahama
+C 1610-1620 En la playa: la foto de Masuda y, si se tiene, la de Iijima
+C 1630-1650 A Shinji: dice que el de la foto es un tal Gen
+C 1670-1690 A Sakaguchi: tambien la de Shiraki
+C 1700-1720 A Iijima le vio una vez en Tokio con su jefe, y con otro llamado Oku... algo
+C 1730-1770 A la chica del lago
+C 1780-1800 En Monbetsu: nadie
+C 1810 En Susukino hay que entrar antes en el Koropokkuri
+C 1820-1840 A Gen, que es identico al primer muerto
+B 1850 LLAMAR A ALGUIEN
+R 1850 llamar
+C 1850 Segun donde este
+C 1860-1900 En las ciudades
+C 1910-1930 En la playa se puede llamar a Shinji, si ya lo han nombrado
+C 1940 A los demas, no
+C 1950-2000 En Monbetsu: a los de las fotos no se les encuentra
+C 2010 En Susukino no
+B 2020 EL TELEFONO
+R 2020 telefonear
+C 2020-2040 A que numero?
+C 2070-2090 Corto, largo o inexistente
+C 2100 Con el prefijo de Tokio, el 486-8086 otra vez
+C 2110-2120 El Le Blanc: se pone Luna
+C 2140 El 110: el jefe superior, igual que antes
+C 2160-2170 Cualquier otro: uno de diez apellidos corrientes
+C 2190 Los diez
+C 2200-2210 No existe, o comunica
+R 2220 tono_de_llamada
+C 2220-2240 Tres timbrazos
+C 2250 Esa foto ya esta hecha
+B 2260 FIN DE LA ESCENA
+C 2260 Otro asesinato, en Shiretoko Goko
+C 2270-2300 La contrasena de la escena 3, disimulada: a cada letra le faltan 96
+C 2310 Y aqui se queda
+B 2320 LO ELEGIDO EN EL MENU
+R 2320 elige_y_contesta
+C 2320-2330 Saca el menu. Si es la vecina, queda apuntado que se ha encontrado la casa
+C 2340 El verbo se encarga de contestar
+C 2350 O el mensaje que toca
+R 2360 que_verbos_valen
+C 2360-2370 Hasta la playa valen todos
+C 2380-2390 Despues, los de su lista
+R 2400 verbos_de_shinji
+C 2400 Ocho
+R 2410 verbos_del_puerto
+C 2410 Cinco
+R 2420 verbos_de_sakaguchi
+C 2420 Siete
+R 2430 verbos_del_lago
+C 2430 Siete
+R 2440 verbos_de_monbetsu
+C 2440 Nueve
+R 2450 verbos_de_susukino
+C 2450 Siete
+R 2460 verbos_del_koropokkuri
+C 2460 Seis
+B 2470 LOS MENUS Y EL TECLADO
+R 2470 menu_de_verbos
+C 2530 Recupera el sitio de la pantalla. SW a 1: verbos
+R 2570 menu_de_cosas
+C 2570 Cuantas hay; diez como mucho
+C 2620 El nombre de la cosa
+C 2650 SW a 0: cosas
+C 2680 A quien?
+R 2700 espera_respuesta
+C 2710 Nada elegido todavia
+R 2730 mira_teclado_y_mando
+C 2880 Otra cifra del telefono
+C 2960 Con el mando, C o el segundo boton: se arrepiente
+C 3000 La cosa que tiene el asterisco
+C 3050-3060 Del primero, al ultimo
+C 3110-3120 Del ultimo, al primero
+C 3140 Recupera el sitio de la pantalla
+C 3220 Otra vez con los numeros
+R 3230 espera_el_boton
+C 3230 El letrero de apretar la barra
+R 3240 boton_sin_letrero
+C 3260-3290 Los catorce sitios
+C 3300-3390 Y los nombres de las demas cosas
+C 3410-3470 Cuantos verbos, y cuales, en cada sitio
+R 10000 al_parar
+V A$ la contrasena
+V C1 ordenes dadas en Abashiri esperando el primer cadaver
+V C2 ordenes dadas en Abashiri esperando el segundo
+V D un verbo de la lista
+V ED ordenes dadas con todo ya averiguado
+V HK la mujer de Masuda ha hablado de Iijima
+V K2 el desconocido de Monbetsu ya ha hablado
+V K3 ha sondeado en Abashiri
+V K4 ha sondeado en Kitahama
+V KM le ha ensenado la placa a la chica del lago
+V L cuantas cifras, o cual
+V MS ha salido la tarjeta de Shiraki
+V MV adonde se va
+V MX la columna donde se escribe
+V MY la linea donde se escribe
+V OK le ha ensenado la foto de Iijima a Sakaguchi
+V OM la mujer de Masuda ha visto la foto
+V S1 tiene la foto de Iijima
+V S2 tiene la foto de Shiraki
+V SK Sakaguchi: 1, acaba de llegar; 2, ya ha hablado
+V SM Shinji ha visto la foto de Masuda
+V SS han salido la cartera y el tarjetero
+V SY le han hablado de Shinji
+V W donde empiezan las senales

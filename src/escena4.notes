@@ -1,0 +1,198 @@
+# B linea titulo de un bloque; R linea nombre de una rutina; C linea o desde-hasta, que hace; V variable, que guarda
+B 1 EL ARRANQUE
+C 1 Un recado del autor: en la 1900 se enlaza con el act5
+C 10 La orden con la que lo grababa: act4msx.bas
+C 20 Reserva la memoria desde A600h, y la pantalla de dibujos con un canal para escribir en ella
+C 25 CTRL y STOP no paran el programa: solo pita
+C 26 Casi todo son enteros
+C 30-60 Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+C 70 Los menus, y donde empiezan las senales de los sitios visitados
+C 80 Catorce senales, a cero
+C 90-100 Los cincuenta y ocho nombres de cosas y los diez verbos
+C 110 Se empieza en el coche: en el pulmon de Shiraki no habia agua de mar, sino dulce, y musgo marigoke
+B 120 CADA SITIO
+C 120 El quince es el catorce
+C 130-160 Dibuja el sitio, y mira que verbos valen
+C 170-190 Lo que dicen al llegar
+C 200 Con el preso visitado, el registro del puerto leido y lo de las flores sabido, Gen aparece muerto en las aguas termales
+C 210-230 En las termas: por dentro, y con el cuerpo si ya toca
+C 240 Habiendo visto los nombres de la pared, al llegar a Abashiri corre la voz de que van a parar la investigacion
+C 250 Y en el puerto de Monbetsu, con la segunda figurilla, llega la orden. A Shun lo destinan a Wakkanai
+C 260 La viuda de Okumura hace pasar
+B 270 LA PREGUNTA
+C 270-280 "Jefe?": espera un verbo
+C 300 A la rutina de cada verbo
+C 310-330 A otro sitio, o a por otra orden
+C 340 El verbo IR
+B 350 IR
+R 350 ir
+C 350 Los sitios de siempre
+C 360-390 Desde el lago Kussharo: las termas, el mirador y la tienda de la carcel, si ya se conocen
+C 400-430 Lo que se va descubriendo: la casa de Okumura, la oficina del puerto y la tienda de la carcel
+C 440 El elegido
+C 450 Al lago Akan ya no hay que ir
+C 460 El sitio nuevo
+C 470-480 Al salir de casa de Okumura, la viuda da una figurilla con una cicatriz bajo el ojo, como una lagrima
+C 490 Apunta que ha salido de aqui
+C 500-510 Que sitios se ofrecen desde cada uno
+C 520 El verbo REGISTRAR
+B 530 REGISTRAR
+R 530 registrar
+C 530 Las cosas y el primer mensaje
+C 540 El cuerpo de Gen
+C 550-560 En Abashiri y en la carcel, nada
+C 570-590 Espera lo elegido
+C 600 En el lago Kussharo
+C 610 El musgo
+C 620-650 El cartel de los marigoke, escrito encima del dibujo. Es lo que tenia Shiraki en los pulmones: lo ahogaron aqui
+C 670 La mujer del lago: a la cuarta vez, Shun se extrana de que siga ahi plantada
+C 680 Las tres primeras
+C 690 Quitado
+C 700 El monumento, cuando la botella ya esta cogida
+C 710 Al ver las flores aparece la botella
+C 730-740 Las cosas y los mensajes
+C 750 El verbo BUSCAR
+B 760 BUSCAR
+R 760 buscar
+C 760-780 Donde solo hay un mensaje
+C 790 En el Koropokkuri
+C 800-820 En la tienda de la carcel: Urata, el que talla las figurillas, es uno de los condenados
+C 830-860 Una pista cualquiera
+C 870-880 Gen no esta
+C 890 Ya habia escrito el nombre
+C 900-910 UN NOMBRE ESCRITO A MANO. En la pared pone "Mura Kisuke", y hay que caer en que falta "Oku": Okumura Kisuke
+C 920 Solo sirve en la ciudad de Monbetsu
+C 930 Vive en el tercer barrio: ya se puede ir
+C 940 Por aqui no hay nadie asi
+C 950 El verbo SONDEAR
+B 960 SONDEAR
+R 960 sondear
+C 960 Un mensaje por sitio
+C 970 En Monbetsu, uno de cuatro al azar
+C 980 En Abashiri, uno de dos
+C 990-1010 Los demas. En el mirador cuentan que una chica de pelo corto deja flores
+C 1020 El verbo PREGUNTAR
+B 1030 PREGUNTAR
+R 1030 preguntar
+C 1030-1040 Segun donde este
+C 1050-1110 A la mujer del lago: por Shiraki y por las termas. Si ha reconocido la foto, recuerda que pregunto por ellas
+C 1130 No hay a quien
+C 1140-1170 En Monbetsu: por Masuda, Iijima, Shiraki y Okumura. Iijima habia sido periodista ahi
+C 1180 En el mirador: lo de las flores
+C 1190-1210 A los pescadores: por Urata, que mato a un hombre
+C 1220-1240 En la oficina: el naufragio del Eifuku Maru, en 1949. El patron era Nomura; el armador, Shiraki
+C 1260 A la viuda de Okumura: se fue a pescar de noche y no volvio
+C 1270 En Abashiri
+C 1280-1290 En la tienda y en la carcel
+C 1300-1320 En el Koropokkuri: Gen dejo una carta
+C 1330 El verbo COGER
+B 1340 COGER
+R 1340 coger
+C 1340 En el lago: el musgo. Si hubiera una botella...
+C 1350 En las termas: el agua, con la botella
+C 1360-1380 En la ciudad: la foto de las senoras, que muerden
+C 1390-1420 En el mirador: las flores no; la botella de detras, si
+C 1440-1470 En la oficina: la figurilla. Con una basta
+C 1480 La foto del difunto Okumura, no
+C 1490 La carta de Gen
+C 1510 El verbo MIRAR
+B 1520 MIRAR
+R 1520 mirar
+C 1520 Donde solo hay un mensaje
+C 1530-1550 En las termas: el suelo, las paredes...
+C 1560-1580 LA PARED: cuatro nombres garabateados, Iijima, Shiraki, Akutsu y Mura Kisuke. Akutsu es el diputado que va para ministro
+C 1590-1610 En el puerto: el barco y los pescadores, que no quieren mirones
+C 1630-1640 En los demas, lo mismo que registrar
+C 1650 La carta: Masuda y Gen eran gemelos, y Masuda chantajeaba a Shiraki y a Akutsu
+C 1660 El verbo ENSENAR
+B 1670 ENSENAR
+R 1670 ensenar
+C 1670-1680 No hay a quien
+C 1690-1710 Las fotos de Masuda, Iijima y Shiraki, la figurilla y la carta
+C 1720 Segun donde este
+C 1730-1740 A la mujer del lago: reconoce a Shiraki
+C 1750-1760 En Monbetsu: Iijima les suena
+C 1770-1780 A los pescadores. La figurilla con la cicatriz: eso lo ha tallado Urata
+C 1790-1800 En la oficina: la cicatriz es una tara; se la habran vendido en la carcel de Abashiri
+C 1810-1840 Y a Masuda le ha visto hace un rato. Como, si esta muerto? Hay que escribir de quien habla: Gen
+C 1850 A la viuda
+C 1860-1880 En la tienda de la carcel: las taradas salen al dia siguiente de cada asesinato en los periodicos
+C 1890 A Urata: fotos, figurilla y carta
+C 1900-1910 Con la carta, Urata habla. Carga la escena 5, que va detras en la misma cinta
+C 1920 El verbo LLAMAR
+B 1930 LLAMAR A ALGUIEN
+R 1930 llamar
+C 1930 No hay a quien
+C 1940-1950 A Urata no le dejan salir: se entra a la carcel
+C 1960 El verbo TELEFONEAR
+R 1970 telefonear
+C 1970 No hace falta
+B 1980 ESCRIBIR UN NOMBRE
+C 1980 El nombre, en hiragana
+R 1990 pregunta_a_quien
+C 1990 A quien?
+R 2000 escribe_un_nombre
+C 2000 Letra a letra, desde DC00h
+C 2010 Donde va el cursor
+C 2030-2040 Hasta INTRO
+R 2050 una_letra_mas
+C 2050-2060 Mira el teclado
+C 2070-2080 INTRO acaba; la de borrar, borra
+C 2090 Solo valen las letras japonesas
+C 2100 Nueve como mucho
+C 2110-2120 Ocho vueltas sin nada, y sale
+R 2130 borra_una_letra
+C 2130-2150 Una columna atras, y tapa la letra
+C 2160-2180 Lo junta todo en PR$
+B 2190 LO ELEGIDO EN EL MENU
+R 2190 elige_y_contesta
+C 2190-2220 Saca el menu, y el mensaje que toca
+R 2230 que_verbos_valen
+C 2230 En el coche, solo IR
+C 2240-2340 Todos, menos los que no pegan en cada sitio
+B 2350 LOS MENUS Y EL TECLADO
+R 2350 menu_de_verbos
+R 2450 menu_de_cosas
+C 2450 Cuantas hay
+C 2500 El nombre de la cosa
+R 2570 espera_respuesta
+C 2580-2590 Nada elegido todavia
+R 2600 mira_teclado_y_mando
+C 2630 J: a partir de ahora, con el mando
+C 2660-2670 El 0 es el diez. Verbos o cosas
+C 2690 La cosa elegida, y la escribe
+C 2830 La cosa que tiene el asterisco
+R 3060 espera_el_boton
+C 3060 El letrero de apretar la barra
+C 3090-3100 Los catorce sitios
+C 3110-3150 Y los nombres de las demas cosas
+R 10000 al_parar
+V A lo que devuelve un mensaje, o donde va la letra que se escribe
+V A1 1, hay rumores de parar la investigacion; 2, ha llegado la orden
+V C guarda que dibujo habia, o se ha arrepentido
+V C1 veces que ha mirado a la mujer del lago
+V CX la columna del cursor
+V CY la linea del cursor
+V K0 sabe que Urata esta preso
+V K1 le han nombrado las termas
+V K2 sabe donde estan las termas
+V K3 conoce el naufragio
+V K4 sabe lo de las flores
+V K5 sabe donde vive Okumura
+V K6 le han nombrado a Urata
+V K7 ha salido la carta de Gen
+V K8 los pescadores han visto la figurilla de la cicatriz
+V K9 ha caido en que era Gen
+V L1 la mujer del lago ha reconocido a Shiraki
+V L2 ha visto los nombres de la pared
+V L3 en Monbetsu han reconocido a Iijima
+V L5 ya se puede preguntar por el naufragio
+V L6 sabe que la figurilla se vende en la carcel
+V MV adonde se va
+V OF ha escrito Okumura
+V S1 ha visto las flores
+V S2 ha aparecido el cuerpo de Gen
+V T1 tiene la botella
+V T2 la figurilla: 1, una cualquiera; 2, la de la cicatriz
+V W donde empiezan las senales
+V ZZ un mensaje al azar

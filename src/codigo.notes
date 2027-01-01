@@ -1,0 +1,167 @@
+# El codigo maquina, el mismo en las cinco partes salvo el sitio. Direcciones de la escena 5, que es la que mas tiene.
+# @direccion nombre, que hace; y debajo, comienzo de instruccion ; comentario, en orden
+@a600 entrada_mensaje
+@a603 entrada_texto
+@a606 entrada_dibujo
+@a609 entrada_creditos
+@a60c entrada_fin
+@a60f entrada_imagen_final
+@a612 escribe_mensaje el mensaje numero N, que llega como entero del BASIC
+push hl ; donde esta el argumento: ahi se dejara el resultado
+inc hl ; el entero empieza dos bytes mas alla
+ld b,(hl) ; que mensaje
+@a617 busca_mensaje
+ld hl,9a00 ; el primero
+@a61a busca_mensaje_2
+or a ; un cero acaba cada mensaje
+@a621 busca_mensaje_3
+djnz ; todavia no es este
+cp 2a ; "*": no es un texto, es un numero para el BASIC
+cp 23 ; "#": es el mismo que otro
+ld b,a ; el numero del otro
+@a631 es_un_numero
+sub 30 ; de letra a numero
+@a637 es_un_texto
+cp a2 ; empieza por comillas: habla el ayudante
+ld hl,a7a5 ; su nombre delante
+xor a ; sin cerrar las comillas
+@a644 escribe_el_texto
+call a797 ; un solo sonido a la vez
+scf ; al final, cierra las comillas
+xor a ; devuelve cero
+@a64c devuelve_al_basic
+ld (hl),a ; el resultado, byte bajo
+ld (hl),a ; y byte alto
+@a653 escribe_hasta_el_cero escribe hasta un cero; con acarreo, cierra las comillas
+push af ; si hay que cerrar las comillas
+@a654 escribe_hasta_el_cero_2
+or a ; el final
+@a65e cierra_las_comillas
+ret nc ; no hacia falta
+ld a,a3 ; las de cerrar
+@a662 escribe_una_letra escribe una letra en la pantalla de dibujos
+ld h,00 ; la columna
+sla l ; por ocho puntos
+sla l ; por ocho
+sla l ; en total
+ld (fcb7),hl ; donde escribira la BIOS, X
+ld h,00 ; la linea
+sla l ; por ocho puntos
+sla l ; por ocho
+sla l ; en total
+ld (fcb9),hl ; y la Y
+@a695 avanza_el_cursor
+cp 1f ; no cabe otra en la linea
+ld a,01 ; a la primera columna
+cp 17 ; ni otra linea en la pantalla
+ld a,16 ; se queda en la ultima
+@a6b8 cursor_avanzado
+@a6b9 sube_una_linea sube una linea todo el texto
+push bc ; no estropea nada
+pop bc ; todo como estaba
+@a6c8 sube_una_linea_2
+ld de,1100 ; la segunda linea del texto
+ld de,0100 ; a la primera
+ld c,07 ; siete lineas
+@a6d7 sube_una_linea_3
+ld b,00 ; de 256 bytes
+@a6d9 sube_una_linea_4
+call 004a ; de la VRAM
+call 004d ; a la VRAM, byte a byte: por eso tarda
+@a6e9 escribe_cadena el texto que llega del BASIC, con cuatro letras especiales
+call a797 ; un solo sonido a la vez
+cp 03 ; si no es un texto, nada
+ld b,(hl) ; cuanto mide
+ld h,(hl) ; y donde esta
+@a6f8 letra_de_la_cadena
+cp 7c ; "|": a la linea siguiente
+ld a,1e ; como si estuviera en la ultima columna
+@a707 no_es_cambio_de_linea
+cp 7e ; "~": limpia la zona del texto
+@a710 no_es_limpiar
+cp 60 ; "`": limpia el menu
+@a719 no_es_limpiar_el_menu
+cp 5f ; "_": detras van la columna y la linea
+ld (a7a3),a ; la columna
+ld (a7a4),a ; la linea
+@a72f letra_corriente
+@a732 otra_letra
+djnz ; hasta acabar
+@a735 fin_de_la_cadena
+@a738 limpia_el_texto limpia los ocho renglones de abajo
+ld de,1000 ; el ultimo tercio
+ld bc,0800 ; entero
+ld a,(f3e9) ; el color de la letra
+sla a ; a la mitad alta
+sla a ; cuatro
+sla a ; veces
+sla a ; en total
+ld a,(f3ea) ; y el del fondo
+ld de,1000 ; el ultimo tercio
+ld a,01 ; primera columna
+ld a,10 ; linea 16
+@a778 limpia_el_menu limpia la columna del menu
+ld de,0090 ; desde la columna 18
+ld c,10 ; dieciseis lineas
+@a785 limpia_el_menu_2
+ld b,70 ; catorce letras
+@a787 limpia_el_menu_3
+xor a ; un cero: nada dibujado
+add hl,de ; hasta la linea siguiente
+@a797 pita_sin_estropear un pitido de la BIOS, sin perder los registros
+push bc ; la BIOS los cambia todos
+pop bc ; y aqui vuelven
+@a7a9 dibuja una lista de ordenes, cuya direccion llega del BASIC
+cp 02 ; si no es un entero, nada
+inc hl ; el entero empieza dos bytes mas alla
+ld h,(hl) ; donde esta la lista
+@a7b2 orden_de_dibujo
+push de ; al acabar cada orden se vuelve aqui
+cp ff ; el final
+pop de ; fuera la vuelta
+@a7be que_orden_es
+cp fe ; una linea
+cp fd ; un punto
+cp fc ; cambiar de color
+cp fb ; un rectangulo lleno
+cp fa ; un rectangulo
+cp f9 ; rellenar
+ld bc,(a851) ; cualquier otra cosa: otra linea desde donde quedo
+ld de,(a853) ; la X y la Y de antes
+dec hl ; lo leido ya era la X
+jp 58fc ; la rutina del BASIC para LINE
+@a7e8 linea
+jp 58fc ; la rutina del BASIC para LINE
+@a7f4 punto
+jp 57f5 ; la del BASIC para PSET
+@a7fa cambia_de_color
+@a803 rectangulo_lleno
+jp 5912 ; la del BASIC para LINE con BF
+@a817 rectangulo
+jp 58c1 ; la del BASIC para LINE con B
+@a823 rellena
+call 011a ; el color
+call 0129 ; y el mismo para el borde
+call 59e3 ; la rutina del BASIC para PAINT
+ld a,(a855) ; otra vez el color de antes
+@a837 lee_un_punto lee X e Y de la lista
+ld b,00 ; X
+ld d,00 ; Y
+@a848 punto_de_partida deja el punto donde lo busca el BASIC
+@a856 sube_un_nombre 512 bytes de los creditos a la pantalla; el BASIC cambia dos de estos numeros antes de llamar
+ld de,1000 ; a que linea: lo cambia el BASIC
+ld hl,c200 ; que nombre: el byte alto lo cambia el BASIC
+ld bc,0200 ; dos lineas de la pantalla
+@a867 sube_el_fin la letra de "fin", en dos mitades
+ld de,1278 ; en medio
+ld hl,d600 ; la mitad de arriba
+ld bc,0010 ; dos caracteres
+ld de,1378 ; debajo
+ld hl,d610 ; la de abajo
+ld bc,0010 ; dos caracteres
+@a889 sube_la_imagen_final
+ld bc,1700 ; casi toda la pantalla
+ld a,f1 ; blanco sobre negro
+ld de,1000 ; el ultimo tercio
+ld hl,d000 ; 1.536 bytes
+ld bc,0600 ; seis lineas

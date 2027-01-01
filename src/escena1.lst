@@ -1,0 +1,894 @@
+; Okhotsk ni Kiyu (ASCII, 1985) - escena1: el programa BASIC, comentado. Delante, la direccion en la memoria.
+; Las variables:
+;   A    lo que devuelve un mensaje: 0, nada; otra cosa, el sitio adonde se va
+;   A$   la contrasena, y las protestas de Akemi
+;   BA   el numero del primer mensaje de la lista
+;   C    se ha arrepentido
+;   C4   ordenes dadas ante el portero
+;   C6   ordenes dadas ante Emmy
+;   CH   ha visto el folleto
+;   CT   ha salido el folleto
+;   EK   le han hablado de Emmy
+;   F    lo elegido
+;   HH   ha mirado la postal
+;   HT   ha salido la postal
+;   I    cuenta
+;   I$   la tecla, o un nombre
+;   J    se juega con el mando
+;   K    hay que volver a dibujar
+;   KK   se sabe como murio
+;   L    cuantas cifras, o cual
+;   LK   ha estado ante el portero
+;   M$   la letra de lo elegido
+;   O    cuantas cosas hay en el menu
+;   O$   los nombres de las cosas
+;   OS   que cosa va en cada linea
+;   PA   donde esta el dibujo
+;   PA$  donde esta el dibujo, en texto
+;   PR$  las cosas que se ofrecen, una letra cada una
+;   PT   Akemi ha visto la placa
+;   RK   le han hablado de Luna
+;   RP   Luna ha visto la foto
+;   S    la palanca, o el boton
+;   SC   donde esta
+;   SL   en que linea esta el asterisco
+;   ST   tiene la foto del muerto
+;   SW   que menu es: 1, verbos; 0, cosas; 2, un telefono
+;   T    el boton
+;   TM   vueltas sin que pase nada
+;   TN$  el numero de telefono
+;   TP   sabe donde esta la pension
+;   TR   Luna ha hablado de la pension
+;   U    lo que devuelve un dibujo; no se usa
+;   U$   lo que devuelve un texto; no se usa
+;   V    cuantos verbos hay en el menu
+;   V$   los verbos
+;   VC   el verbo elegido
+;   VS   que verbo va en cada linea
+;   X    espera
+;   Y    espera
+;   Z    espera
+
+
+; ===== EL ARRANQUE =====
+; La orden con la que el autor lo grababa: act1msx.bas
+8001  0 'save"act1msx.bas
+; Reserva la memoria desde A900h para los mensajes, el codigo y los dibujos; casi todo son enteros
+8019  1 CLEAR100,&HA8FF:DEFINT A-Z
+; Quitado: lo que impediria parar el programa con CTRL y STOP
+802B  2 'ON STOP GOSUB 10000:STOP ON:POKE &HFBB1,0
+; Las teclas de funcion, vacias
+805C  5 FORI=1TO10:KEYI,"":NEXT
+; Los verbos, las cosas que se pueden nombrar, y los que salen en cada menu
+8070  40 DIMV$(10),O$(40),VS(10),OS(10)
+; Las tres rutinas en codigo maquina: el mensaje numero N, un texto, y un dibujo
+8091  41 DEF USR0=&HBAC0
+; Las tres rutinas en codigo maquina: el mensaje numero N, un texto, y un dibujo
+809E  42 DEF USR1=&HBAC3
+; Las tres rutinas en codigo maquina: el mensaje numero N, un texto, y un dibujo
+80AB  43 DEF USR2=&HBAC6
+; Y una de la BIOS: olvida las teclas ya pulsadas
+80B8  44 DEF USR3=&H156 :'KILBUF
+; Pantalla de texto
+80D0  130 SCREEN1:WIDTH 32:COLOR15,1,1:CLS:
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+80E7  140 LOCATE 0,4:PRINT"     << LOG IN  PRESENTS >>
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+810F  150 PRINT:PRINT:PRINT"  「とうきょうわん・はるみ ふとうに おとこの したいが
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+8138  160 PRINT:PRINT"    あがった!」との しらせを うけた あなたは
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+815C  170 PRINT:PRINT"          ぶかの クロキを つれ
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+817B  180 PRINT:PRINT"     さっそく げんばに かけつけたのだった
+; La introduccion: ha aparecido un cadaver en el puerto de Tokio, y alli van el jefe y su ayudante Kuroki
+819F  190 PRINT:PRINT:PRINT"     [PRESS SPACE TO BEGIN]";:GOSUB3780
+; El principio de la partida
+81CC  270 REM---INIT
+; La pantalla de dibujos, y un canal para escribir en ella
+81D9  280 SCREEN 2:COLOR 15,1,1:CLS:OPEN "GRP:" FOR OUTPUT AS #1
+; Los cuarenta nombres de cosas
+8200  290 RESTORE3880:FORI=1TO40:READO$(I):NEXT
+; Los diez verbos. Se empieza en la escena 1
+821A  300 FORI=1TO10:READV$(I):NEXT:SC=1
+; "~": limpia la zona del texto
+8234  310 U$=USR1("~")
+
+; ===== CADA SITIO =====
+; Aqui se vuelve cada vez que se cambia de sitio
+8243  320 REM---pic write
+; Que verbos valen aqui
+8255  330 GOSUB2950:U$=USR1("|クロキ「"):RESTORE370
+; Ya ha estado en la puerta del Le Blanc: se puede volver
+8272  340 IFSC=4THENLK=1
+; Kuroki dice donde estais
+8281  350 FORI=1TOSC:READI$:NEXT:U$=USR1(I$+" です」|")
+; Los nueve sitios: el puerto, Takadanobaba, la calle Sakae, Le Blanc, Akemi, Emmy, Luna, la pension y su habitacion
+82A6  370 DATAはるみふとう,たかだのばば,さかえどおり,ルブラン,アケミ,エミー,ルナ,たかだりょかん,りょかんの へや
+; Dibuja el sitio
+82E7  380 RESTORE410
+; Dibuja el sitio
+82F0  390 FORI=1TOSC:READPA$:NEXT
+; Dibuja el sitio
+8303  400 PA=VAL("&H"+PA$):U=USR2(PA)
+; Donde esta el dibujo de cada uno
+8320  410 DATA C000,C596,C6F1,C8FF,CA7F,CC0A,CD19,CE9E,D093
+; Lo que dicen al llegar
+;    mensaje 103: Akemi: ¡Hola, soy Akemi! Uy, qué jovencito... Akemi se va a enamorar.
+8353  420 IF(SC=5)*(PT=0)THENA=USR(103)
+; Lo que dicen al llegar
+;    mensaje 128: Emmy: Mucho gusto. Yo soy Emmy.
+836E  430 IFSC=6THENA=USR(128):C6=0
+; Lo que dicen al llegar
+;    mensaje 141: Luna: ¿Qué querrá de mí un policía?
+8385  440 IFSC=7THENA=USR(141)
+; Lo que dicen al llegar
+;    mensaje 164: Hombre: Lo siento, ¿no podría esperar un poco más para cobrarme la habitación?
+;    mensaje 165: Dueña: ¡Pero qué dice! Huy, parece que viene alguien...
+8397  450 IFSC=8THENA=USR(164):U$=USR1("|"):A=USR(165)
+; Lo que dicen al llegar
+;    mensaje 181: Dueña: Esta era su habitación. Mire, ahí dejó hasta el bolso.
+83BC  451 IFSC=9THENA=USR(181)
+
+; ===== LA PREGUNTA =====
+; Aqui se vuelve tras cada orden
+83CE  460 REM---v input
+; Nueve ordenes con Emmy, y se va: aparece otra vez Akemi
+83DE  470 IF(SC=6)*(C6>8)THENU$=USR1("|エミー「サヨナラ、マタネ!」|"):SC=5:GOTO330
+; Escribe el menu de verbos
+8415  480 GOSUB3020
+; "Jefe?": espera un verbo
+841E  490 U$=USR1("|ボス? "):C=0:GOSUB3250:IFCTHEN490
+; El verbo elegido
+8442  500 VC=F
+; Akemi se ha enfadado al ver la placa: solo vale irse o llamar a otra
+844B  510 IF(SC=5)*PT*(VC<>1)*(VC<>9)THENGOSUB600:GOTO490
+; A la rutina de cada verbo: ir, registrar, buscar, sondear, preguntar, coger, mirar, ensenar, llamar y telefonear
+8474  520 REM---o input
+; A la rutina de cada verbo: ir, registrar, buscar, sondear, preguntar, coger, mirar, ensenar, llamar y telefonear
+8484  530 ONVCGOSUB650,770,890,970,1060,1180,1290,1750,1950,2580
+; Se ha arrepentido
+84B4  540 IFCTHEN470
+; Cuantas ordenes lleva con el portero, y con Emmy
+84BF  550 IFSC=4THENC4=C4+1
+; Cuantas ordenes lleva con el portero, y con Emmy
+84D1  560 IFSC=6THENC6=C6+1
+; Un mensaje ha mandado a otro sitio
+84E3  570 IFATHEN330
+; Hay que volver a dibujar
+84EE  580 IFKTHENK=0:GOTO380
+; Y a por otra orden
+84FE  590 GOTO 470
+; --- akemi_protesta
+; Una de cada seis veces, el mensaje 125
+;    mensaje 125: Akemi: ¡Iros ya! ¡No quiero saber nada!
+8508  600 A=INT(RND(1)*6):IFA=0THENA=USR(125):RETURN
+; Las otras, una de cinco
+8529  610 RESTORE620:FORI=1TOA:READA$:NEXT:U$=USR1("アケミ「"+A$+"」"):RETURN
+; Largate, viejo verde, que grito...
+8556  620 DATAもうっ いやって いってるでしょ!,あっちいってよ! エロじじい!,いいかげんにしてよ
+; Largate, viejo verde, que grito...
+858B  630 DATAほんとに かえってよ,おおごえ だすわよ
+
+; ===== IR =====
+; El verbo IR
+85A7  640 REM---イケ
+; --- ir
+; Segun donde este
+85B2  650 ONSCGOTO660,680,690,710,720,720,730,750,750
+; Sin haber visto el folleto no se sabe adonde ir
+85DE  660 IFCH=0THENU$=USR1("クロキ「ボス まだ どこに いったらいいのか わかりませんが..」"):RETURN
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+8619  670 PR$="アイウエ":BA=1:GOTO2270
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+8632  680 PR$="イウアエ":BA=32:GOTO2270
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+864C  690 PR$="イアエウ":IFTPTHENPR$=PR$+"ナ
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+866A  700 BA=52:GOTO2270
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+8679  710 PR$="エニアイウ":BA=76:GOTO2270
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+8694  720 PR$="イヌアエ":BA=104:GOTO2270
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+86AE  730 PR$="イヌアエ":IFTRTHENPR$=PR$+"ナ
+; Que sitios se ofrecen desde cada uno: cada letra de PR$ es una cosa de la lista, y BA, el mensaje de la primera
+86CC  740 BA=142:GOTO2270
+; Aun no toca
+;    mensaje 166: Jefe, con lo que nos ha costado llegar hasta aquí, ¿dónde quiere ir sin averiguar nada?
+86DB  750 A=USR(166):RETURN
+
+; ===== REGISTRAR =====
+; El verbo REGISTRAR
+86E9  760 REM---シラベロ
+; --- registrar
+; Segun donde este
+86F7  770 ONSCGOTO780,800,800,810,820,830,840,850,860
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+8723  780 PR$="オカキク":IFCTTHENPR$=PR$+"ケ
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+8741  790 BA=5:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+874F  800 PR$="ケ":BA=9:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+8765  810 PR$="ヌネ":BA=81:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+877D  820 PR$="ヘニホマ":BA=108:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+;    mensaje 133: Emmy: REGISTRAR es palabra difícil. Yo no entiendo.
+8797  830 A=USR(133):RETURN
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+87A5  840 PR$="ヘニマフ":BA=147:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+87BF  850 PR$="モヤユ":BA=167:GOTO2270
+; Que cosas se ofrecen; algunas, solo si ya han aparecido
+87D8  860 PR$="ヨラ":IFHTTHENPR$=PR$+"リ
+; Al menu
+87F4  870 BA=183:GOTO2270
+
+; ===== BUSCAR =====
+; El verbo BUSCAR
+8803  880 REM---サガセ
+; --- buscar
+; Segun donde este
+8810  890 ONSCGOTO900,910,920,940,940,950,940,940,940
+; Que cosas se ofrecen
+883C  900 PR$="コサシス":BA=10:GOTO2270
+; Que cosas se ofrecen
+8856  910 PR$="サシスウ":BA=37:GOTO2270
+; Que cosas se ofrecen
+8870  920 PR$="サシスウ":IFTRTHENPR$=PR$+"ナ
+; Que cosas se ofrecen
+888E  930 BA=58:GOTO2270
+; Que cosas se ofrecen
+889D  940 PR$="サシス":BA=85:GOTO2270
+; Emmy no entiende
+;    mensaje 134: Emmy: Tú eres un pervertido, ¿verdad?
+88B6  950 A=USR(134):RETURN
+
+; ===== SONDEAR =====
+; Preguntar a la gente en general
+88C4  960 REM---キキコミ
+; --- sondear
+; Segun donde este
+88D1  970 ONSCGOTO980,990,1000,1010,1020,1030,1020,1040
+; No hay nadie, o nadie sabe nada
+;    mensaje 14: Jefe, aquí solo hay policías.
+88F9  980 A=USR(14):RETURN
+; No hay nadie, o nadie sabe nada
+;    mensaje 41: No he oído nada que tenga que ver con el caso.
+8907  990 A=USR(41):RETURN
+; En la calle Sakae, con el dato de Luna, un peaton dice donde esta la pension Takada
+;    mensaje 64: Perdone, ¿hay por aquí una pensión Takada?
+;    mensaje 65: Peatón A: Ah, sí, a la vuelta de esa esquina.
+8915  1000 IFTRTHENA=USR(64):U$=USR1("|"):A=USR(65):TP=1:RETURN
+; El portero nombra a Emmy: desde ahora se puede preguntar por ella
+;    mensaje 63: Dicen que el Le Blanc es bastante popular por aquí. Y que Emmy es muy mona, la número uno de la casa... je, je.
+893F  1010 A=USR(63):EK=1:RETURN
+; Para uno solo esta el verbo PREGUNTAR
+;    mensaje 117: Jefe, cuando sea a una sola persona, ordene PREGUNTAR.
+8952  1020 A=USR(117):RETURN
+; Para uno solo esta el verbo PREGUNTAR
+;    mensaje 135: Emmy: Podrías contarme cosas de SONDEAR, ¿no?
+8960  1030 A=USR(135):RETURN
+; Para uno solo esta el verbo PREGUNTAR
+;    mensaje 173: Es una pensión antigua y barata, donde la gente que viene a trabajar de lejos se queda largas temporadas.
+896E  1040 A=USR(173):RETURN
+
+; ===== PREGUNTAR =====
+; El verbo PREGUNTAR
+897C  1050 REM---キケ
+; --- preguntar
+; Segun donde este
+8987  1060 ONSCGOTO1070,1080,1080,1090,1110,1140,1150
+; No hay a quien
+;    mensaje 15: No hay a quien preguntar. Los muertos no hablan.
+89AB  1070 A=USR(15):RETURN
+; No hay a quien
+;    mensaje 42: ¿Y a quién quiere que le pregunte, y qué?
+89B9  1080 A=USR(42):RETURN
+; Al portero: por el muerto y, si ya la han nombrado, por Emmy
+89C7  1090 PR$="ノ":IFEKTHENPR$=PR$+"ハ
+; Al portero: por el muerto y, si ya la han nombrado, por Emmy
+89E2  1100 BA=89:GOTO2270
+; A Akemi: por el muerto, Emmy y Luna
+89F1  1110 PR$="ノ":IFEKTHENPR$=PR$+"ハ
+; A Akemi: por el muerto, Emmy y Luna
+8A0C  1120 IFRKTHENPR$=PR$+"ミ
+; A Akemi: por el muerto, Emmy y Luna
+8A1F  1130 BA=118:GOTO2270
+; Emmy contesta cualquier cosa
+;    mensaje 136: Emmy: Contigo no quiero.
+8A2E  1140 A=USR(136):RETURN
+; Luna no cuenta nada si no ha visto la foto
+;    mensaje 157: Luna: No sé de qué asesinato me habla, pero de mi gente no ha desaparecido nadie.
+8A3C  1150 IFRP=0THENA=USR(157):RETURN
+; Y si la ha visto, habla de la pension Takada: ya se puede buscar
+;    mensaje 158: Luna: Era muy pesado. ¡Me propuso ir a su pensión al acabar! ¡De eso nada!
+;    mensaje 159: Luna: ¿Qué pensión? A ver... Ah, sí. Creo que dijo la pensión Takada.
+8A50  1160 A=USR(158):GOSUB3770:A=USR(159):TR=1:RETURN
+
+; ===== COGER =====
+; El verbo COGER, que tambien es hacer fotos
+8A70  1170 REM---トレ
+; --- coger
+; Segun donde este
+8A7B  1180 ONSCGOTO1190,1230,1230,1240,1250,1260,1270
+; En el puerto: la ropa, el folleto y la foto del muerto
+8A9F  1190 PR$="ソ":BA=18
+; En el puerto: la ropa, el folleto y la foto del muerto
+8AB1  1200 IFKKTHENPR$="セ"+PR$:BA=17
+; En el puerto: la ropa, el folleto y la foto del muerto
+8ACB  1210 IFCTTHENPR$="ケ"+PR$:BA=16
+; En el puerto: la ropa, el folleto y la foto del muerto
+8AE5  1220 GOTO2270
+; En la calle no hay nada que coger
+8AEE  1230 PR$="ソケ":BA=43:GOTO2270
+; En la calle no hay nada que coger
+8B06  1240 PR$="ソ":BA=91:GOTO2270
+; Con Akemi: su foto, la cerveza o el sosten
+8B1D  1250 PR$="ソムメ":BA=121:GOTO2270
+; Emmy se niega
+;    mensaje 137: Emmy: ¡Hala! ¡No me digas!
+8B36  1260 A=USR(137):RETURN
+; Con Luna, lo mismo que con Akemi
+8B44  1270 PR$="ソムメ":BA=160:GOTO2270
+
+; ===== MIRAR =====
+; El verbo MIRAR
+8B5D  1280 REM---ミロ
+; --- mirar
+; Segun donde este. Con las chicas iria a la 1650, que no existe; pero ahi no se ofrece MIRAR
+8B68  1290 ONSCGOTO1300,1370,1400,1430,1650,1650,1650,1440,1450
+; En el puerto: el cadaver, lo de alrededor y, si ha salido, el folleto
+8B94  1300 PR$="オタ":IFCTTHENPR$=PR$+"ケ
+; En el puerto: el cadaver, lo de alrededor y, si ha salido, el folleto
+8BB0  1310 BA=19:GOSUB2270
+; Solo el folleto lleva dibujo
+8BBF  1320 IFF<>2THENRETURN
+; El folleto
+8BCB  1330 REM----
+; Ya sabe adonde ir
+8BD5  1340 CH=1
+; El dibujo del folleto de Le Blanc
+;    dibujo: El folleto del Le Blanc: «2.000 yenes, sin límite de tiempo»
+8BDE  1350 U=USR2(&HC2F1)
+; El telefono, escrito encima: 486-8086, como el procesador. Espera, y vuelve a dibujar el sitio
+8BEC  1360 PSET(80,111),15:COLOR1:PRINT#1,"486・8O86":GOSUB3770:K=1:RETURN
+; En Takadanobaba se puede volver a mirar
+8C19  1370 PR$="ケタ":BA=45:GOSUB2270
+; En Takadanobaba se puede volver a mirar
+8C31  1380 IFF=0THEN1340
+; En Takadanobaba se puede volver a mirar
+8C3E  1390 RETURN
+; Y en la calle Sakae
+8C44  1400 PR$="タケ":BA=69:GOSUB2270
+; Y en la calle Sakae
+8C5C  1410 IFF=1THEN1340
+; Y en la calle Sakae
+8C69  1420 RETURN
+; Nada que llame la atencion
+;    mensaje 92: Como puede ver, no hay nada que llame la atención.
+8C6F  1430 A=USR(92):RETURN
+; Nada que llame la atencion
+;    mensaje 174: Ya lo ve usted...
+8C7D  1440 A=USR(174):RETURN
+; En la habitacion: el bolso y, si ya la ha encontrado, la postal
+8C8B  1450 PR$="ヨラ":IFHTTHENPR$=PR$+"リ
+; En la habitacion: el bolso y, si ya la ha encontrado, la postal
+8CA7  1460 BA=189:GOSUB2270
+; No era la postal
+8CB6  1470 IFHH=0THENRETURN
+; LA POSTAL: se acaba la primera cara
+8CC2  1480 REM---
+; El dibujo de la postal: Bunkichi Masuda, de Kushiro
+;    dibujo: La postal: Bunkichi Masuda, de Kushiro
+8CCB  1490 U=USR2(&HD199)
+; Kuroki se entusiasma: ya hay nombre y direccion
+;    mensaje 191: ¡Jefe, mire! ¡Una dirección y un nombre! ¡P-por fin podemos empezar a investigar! ¡La historia empieza ahora!
+8CD9  1500 U$=USR1("|"):A=USR(191):GOSUB3770
+; El titulo, a toda pantalla, con su musica
+;    dibujo: El título
+8CF5  1505 U=USR2(&HD415):GOSUB 20000
+; Espera el boton
+8D09  1506 S=STRIG(0)+STRIG(1):IFS=0THEN1506
+; La contrasena de la cara siguiente, disimulada: a cada letra le faltan 96
+8D24  1510 SCREEN 1:WIDTH 32:LOCATE5,5:PRINT"[PASSWORD = ";:A$="6を6~82♠2
+; La contrasena de la cara siguiente, disimulada: a cada letra le faltan 96
+8D54  1520 FORI=1TO8:PRINTCHR$(ASC(MID$(A$,I,1))+96);:NEXT
+; La contrasena de la cara siguiente, disimulada: a cada letra le faltan 96
+8D79  1530 PRINT"]
+; Sigue en la escena 2
+8D81  1531 PRINT:PRINT"  この パスワードと ともに シーン2へ つづく..
+; Y aqui se queda
+8DA8  1732 GOTO1732
+
+; ===== ENSENAR =====
+; El verbo ENSENAR
+8DB1  1740 REM---ミセロ
+; --- ensenar
+; Segun donde este
+8DBD  1750 ONSCGOTO1760,1770,1770,1780,1840,1850,1860,1870
+; Para mirar uno mismo esta MIRAR
+;    mensaje 22: ENSEÑAR es para enseñarle algo a alguien. Si lo quiere ver usted, diga MIRAR.
+8DE5  1760 A=USR(22):RETURN
+; A la gente de la calle
+8DF3  1770 BA=72:GOSUB1920:GOTO2270
+; Al portero
+8E07  1780 GOSUB1920:GOSUB2270
+; Al portero
+8E15  1790 IFF<0THENRETURN
+; Por la foto se acuerda: lo atendio Luna. Ya se puede llamar a Luna
+;    mensaje 93: Portero: Ah, de este me acuerdo. Lo atendió Luna.
+8E20  1800 IFM$="テ"THENA=USR(93):RK=1
+; La placa, nada mas llegar: el mensaje 94
+;    mensaje 94: Portero: Anda, si son de la policía.
+8E39  1810 IF(M$="ト")*(C4=0)THENA=USR(94):RETURN
+; La placa, mas tarde
+;    mensaje 95: Portero: Hombre, a estas alturas me enseña eso. Si en cuanto le vi ya supe que era policía.
+8E58  1820 IFM$="ト"THENA=USR(95)
+; Otra orden
+8E6C  1830 RETURN
+; A Akemi: con la placa se enfada
+8E72  1840 BA=124:GOSUB1920:GOTO2270
+; A Emmy, nada
+;    mensaje 138: Emmy: Primero tengo que consultarlo con mi madre.
+8E86  1850 A=USR(138):RETURN
+; A Luna: con la foto habla
+8E94  1860 BA=163:GOSUB1920:GOTO2270
+; A la duena de la pension
+8EA8  1870 GOSUB1920:GOSUB2270
+; A la duena de la pension
+8EB6  1880 IFF<0THENRETURN
+; Con la foto le reconoce, y pasais a la habitacion
+;    mensaje 175: Dueña: Ah, sí, este estuvo aquí. Pero hace unos tres días salió, dejó sus cosas y no ha vuelto. ¿Cómo? ¿Que lo han matado?
+8EC1  1890 IFM$="テ"THENA=USR(175):SC=9:A=SC:GOSUB3770
+; Con la placa, pregunta que ha pasado
+;    mensaje 176: Dueña: Vaya, la policía. ¿Ha pasado algo?
+8EE4  1900 IFM$="ト"THENA=USR(176)
+; Otra orden
+8EF8  1910 RETURN
+; --- que_puede_ensenar
+; La placa y, si la ha hecho, la foto del muerto
+8EFE  1920 PR$="ト":IFSTTHENPR$="テ"+PR$:BA=BA-1
+; Listo
+8F22  1930 RETURN
+
+; ===== LLAMAR A ALGUIEN =====
+; El verbo LLAMAR
+8F28  1940 REM---ヨベ
+; --- llamar
+; Segun donde este
+8F34  1950 ONSCGOTO1960,2040,2040,2050,2130,2160,2180,2040,2040
+; En el puerto: al que encontro el cadaver
+8F60  1960 PR$="スチツ":GOSUB2270
+; En el puerto: al que encontro el cadaver
+;    mensaje 23: No sé dónde está.
+8F73  1970 IF(F=0)+(F=1)THENA=USR(23)
+; En el puerto: al que encontro el cadaver
+8F8C  1980 IFF<>2THENRETURN
+; El senor Takano, con su dibujo
+8F98  1990 REM---タカノサンノ エ
+; El senor Takano, con su dibujo
+;    dibujo: El señor Takano, que lo encontró
+8FA9  2000 U=USR2(&HC1AF)
+; Lo que cuenta: el cuerpo flotaba, y aviso a la policia
+;    mensaje 24: Es el señor Takano, el que encontró el cadáver.
+8FB7  2010 A=USR(24):U$=USR1("|")
+; Lo que cuenta: el cuerpo flotaba, y aviso a la policia
+;    mensaje 25: Takano: Serían las diez de la mañana. Iba paseando y mirando el mar, y acabé aquí.
+8FCE  2020 A=USR(25):GOSUB3770
+; Lo que cuenta: el cuerpo flotaba, y aviso a la policia
+;    mensaje 26: Takano: Al principio creí que flotaba una bolsa de basura grande. Miré bien ¡y tenía forma de persona! Me faltó tiempo para llamar a la policía. Y no sé más.
+8FDF  2030 A=USR(26):K=1:GOSUB3770:RETURN
+; En la calle nadie acude
+8FF6  2040 PR$="スチツ":BA=48:GOTO2270
+; Al portero se le puede pedir a Emmy o a Luna, si ya han salido
+900F  2050 PR$="スチツ":IFEKTHENPR$=PR$+"ヒ
+; Al portero se le puede pedir a Emmy o a Luna, si ya han salido
+902C  2060 IFRKTHENPR$=PR$+"フ
+; Los demas no vienen
+903F  2070 GOSUB2270
+; Los demas no vienen
+9048  2080 IFF=0 OR F=1 OR F=2THENA=USR(F+48):RETURN
+; Los demas no vienen
+9069  2090 IFF<3THENRETURN
+; Que venga Emmy
+;    mensaje 100: ¿Puede llamar a Emmy?
+;    mensaje 102: Portero: Emmy está dentro.
+9074  2100 IFM$="ヒ"THENA=USR(100):U$=USR1("|"):A=USR(102)
+; Que venga Luna
+;    mensaje 99: ¿Puede llamar a Luna?
+;    mensaje 101: Portero: Luna está dentro.
+909B  2110 IFM$="フ"THENA=USR(99):U$=USR1("|"):A=USR(101)
+; Otra orden
+90C2  2120 RETURN
+; Con Akemi: a Emmy o a Luna
+90C8  2130 PR$="スチツ":IFEKTHENPR$=PR$+"ヒ
+; Con Akemi: a Emmy o a Luna
+90E5  2140 IFRKTHENPR$=PR$+"フ
+; Con Akemi: a Emmy o a Luna
+90F8  2150 GOTO2190
+; Con Emmy: a Akemi o a Luna
+9101  2160 PR$="スチツホ":IFRKTHENPR$=PR$+"フ
+; Con Emmy: a Akemi o a Luna
+911F  2170 GOTO2190
+; Con Luna: a Akemi o a Emmy
+9128  2180 PR$="スチツホ":IFEKTHENPR$=PR$+"ヒ
+; Lo elegido
+9146  2190 GOSUB2270
+; Lo elegido
+914F  2200 IF(F>=0)*(F<3)THENA=USR(F+48)
+; Lo elegido
+916B  2210 IFF<3THENRETURN
+; Cambia de chica
+9176  2220 IFM$="ホ"THENA=5:SC=A
+; Cambia de chica
+918B  2230 IFM$="ヒ"THENA=6:SC=A
+; Cambia de chica
+91A0  2240 IFM$="フ"THENA=7:SC=A
+; Otra orden
+91B5  2250 RETURN
+
+; ===== LO ELEGIDO EN EL MENU =====
+; La rutina que usan todos los verbos
+91BB  2260 REM---sub
+; --- elige_y_contesta
+; Saca el menu y espera. F es cual, desde cero
+91C7  2270 GOSUB3130:F=F-1:M$="":IFCTHENF=-1:RETURN
+; Y M$, su letra
+91E6  2280 M$=MID$(PR$,F+1,1)
+; Ir al Le Blanc habiendo estado ya: directo a la puerta
+91FB  2290 IFSC<>4ANDVC=1ANDM$="ウ"ANDLKTHENA=4:SC=4:RETURN
+; Registrar el sosten tiene su mensaje
+;    mensaje 113: Mmm... ¡qué rica! Jefe, no parece que lleve veneno.
+9220  2300 IF(VC=2)*(SC=5)*(F=3)THENA=USR(113):RETURN
+; Lo que sigue es solo de COGER
+9243  2310 IF VC<>6THEN2360
+; La foto ya estaba hecha
+9253  2320 IF SC=1 AND M$="ソ" AND ST THENU$=USR1("クロキ「もう とりましたよ」"):RETURN
+; Foto del muerto, sin folleto en la lista
+;    mensaje 18: ¡Ya entiendo! Le hacemos una foto de la cara y la vamos enseñando. ¡Allá va! ¡Clic!
+9287  2330 IF(SC=1)*(F=1)*(PR$="ケソ")THENA=USR(18):ST=1:RETURN
+; El sosten, a Akemi y a Luna
+;    mensaje 122: Jefe, ya se ha olvidado de a qué vinimos. En cuanto sale una chica, mire cómo se pone. Qué hombre.
+92B3  2340 IF(SC=5)*(F=2)THENA=USR(122):RETURN
+; El sosten, a Akemi y a Luna
+;    mensaje 161: Jefe, acuérdese de quién es antes de ordenar esas cosas. ¿No le da vergüenza?
+92CF  2350 IF(SC=7)*(F=2)THENA=USR(161):RETURN
+; Mirar la postal: lo que acaba la cara
+92EB  2360 IF(VC=7)*(SC=9)*(F=2)THENHH=1:RETURN
+; Lo que sigue es solo de ENSENAR
+930B  2370 IFVC<>8THEN2400
+; A la gente, la foto
+;    mensaje 47: ¿Qué pretende, enseñársela a todo el que pase, como quien reparte propaganda?
+931A  2380 IF(SC=2)*(F=1)THENA=USR(47):RETURN
+; Con el portero y la duena contesta la rutina del verbo
+9336  2390 IFSC=8ORSC=4THENRETURN
+; Y al llamar, tambien
+9347  2400 IF(VC=9)*((SC=1)+(SC=4)+(SC=5)+(SC=6))THENRETURN
+; El mensaje que toca. Si devuelve un numero, es el sitio adonde se va
+9373  2410 A=USR(F+BA):IFATHENSC=A:RETURN
+; De la calle Sakae al Le Blanc
+938B  2420 IF(VC=1)*(SC=3)*(F=3)THENA=4:SC=A:U$=USR1("|")
+; Lo que sigue es solo de REGISTRAR
+93B8  2430 IFVC<>2THEN2500
+; La ropa del muerto: aparece el folleto
+93C7  2440 IF(SC=1)*(F=3)THENCT=1
+; El cadaver: le mataron de un tiro
+93DE  2450 IF(SC=1)*(F=1)THENKK=1
+; Cachear al portero, a Akemi y a Luna
+;    mensaje 83: Portero: ¡Ay, que me hace cosquillas! ¡Ji, ji, ji!
+;    mensaje 84: Jefe, no lleva nada raro...
+93F5  2460 IF(SC=4)*(F=1)THENU$=USR1("|"):A=USR(83):U$=USR1("|"):A=USR(84)
+; Cachear al portero, a Akemi y a Luna
+;    mensaje 111: Akemi: Ji, ji, qué cosquillas. Ay, ahí no. ¡Te digo que ahí no!
+;    mensaje 112: Jefe, tenía un busto estupendo...
+942D  2470 IF(SC=5)*(F=2)THENU$=USR1("|"):A=USR(111):U$=USR1("|"):A=USR(112)
+; Cachear al portero, a Akemi y a Luna
+;    mensaje 151: Luna: ¡Señor policía! ¿Pero qué se cree que he hecho yo?
+;    mensaje 152: Jefe, no tiene marcas de pinchazos.
+9465  2480 IF(SC=7)*(F=3)THENU$=USR1("|"):A=USR(151):U$=USR1("|"):A=USR(152)
+; El bolso: aparece la postal
+949D  2490 IF(SC=9)*(F=1)THENHT=1
+; Lo que sigue es solo de BUSCAR
+94B4  2500 IFVC<>3THEN2530
+; Buscar a quien lo vio; y buscar el Le Blanc
+94C3  2510 IF(SC=1)*(F=2)THENKK=1
+; Buscar a quien lo vio; y buscar el Le Blanc
+94DA  2520 IF(SC=3)*(M$="ウ")THENA=4:SC=A:U$=USR1("|")
+; La foto del muerto, hecha
+9503  2530 IF(VC=6)*(SC=1)*(M$="ソ")THENST=1
+; Luna ha visto la foto
+9524  2540 IF(VC=8)*(SC=7)*(M$="テ")THENRP=1
+; Akemi ha visto la placa
+9545  2550 IF(VC=8)*(SC=5)*(M$="ト")THENPT=1
+; Otra orden
+9566  2560 RETURN
+
+; ===== EL TELEFONO =====
+; El verbo TELEFONEAR
+956C  2570 REM---デンワ
+; --- telefonear
+; A que numero? Olvida las teclas de antes
+9579  2580 U$=USR1("クロキ「なんばんに かけるんですか?」|")
+; A que numero? Olvida las teclas de antes
+959D  2590 U=USR3(0):TN$=""
+; Espera las cifras, hasta INTRO o diez
+95B0  2600 SW=2:GOSUB3260
+; Se ha arrepentido
+95BE  2630 IFCTHENRETURN
+; Cuantas cifras lleva
+95C7  2640 L=LEN(TN$):U$=USR1("|")
+; Empieza por cero y es corto: comunica
+95E0  2650 IFL<9 AND LEFT$(TN$,1)="0"THENU$=USR1("「プーップーッ」|"):GOTO2790
+; Demasiado largo: no existe
+9613  2660 IF((L>7)*(LEFT$(TN$,1)<>"0"))+(L>9)THEN2780
+; Demasiado corto, y no es el 110
+963B  2670 IF(L<7)*(TN$<>"110")THEN2790
+; Da tono. El 486-8086 es el del folleto
+9657  2680 GOSUB2910:IFTN$<>"4868086"THEN2720
+; El encargado de Le Blanc: por telefono no dice nada
+;    mensaje 27: Le Blanc: Le Blanc, dígame. Ah, ¿la policía? Somos una casa honrada y de cuentas claras, aquí no hay nada raro...
+9674  2690 A=USR(27):GOSUB3770
+; El encargado de Le Blanc: por telefono no dice nada
+;    mensaje 28: Le Blanc: ¿Qué? ¿Un asesinato? ¿Que el muerto llevaba un folleto nuestro? Y yo qué quiere que le diga...
+9685  2700 A=USR(28):GOSUB3770
+; El encargado de Le Blanc: por telefono no dice nada
+;    mensaje 29: Le Blanc: Si viera una foto, a lo mejor me acordaba. Por teléfono no puedo decirle nada, señor policía. (Cuelga)
+9696  2710 A=USR(29):RETURN
+; El 110, la policia: contesta el jefe superior
+;    mensaje 30: Jefe superior: Qué, ¿cómo va la investigación? ¡Ánimo, hombre! ¡Ja, ja, ja! (Cuelga)
+96A4  2720 IFTN$="110"THENA=USR(30):RETURN
+; Cualquier otro: suma la primera cifra y la ultima, y se queda con la de la derecha
+96BD  2740 TN$=RIGHT$(STR$(VAL(LEFT$(TN$,1))+VAL(RIGHT$(TN$,1))),1):L=VAL(TN$)
+; Con ella elige quien contesta
+96F5  2750 RESTORE2770:FORI=0TOL:READTN$:NEXT
+; Con ella elige quien contesta
+;    mensaje 31: ... ¿Cómo? ¿La policía? ¿Un asesinato? ¡Y a mí qué me cuenta! ¡Déjeme en paz!
+970C  2760 U$=USR1("「ハイ "+TN$):A=USR(31):RETURN
+; Diez apellidos. Al menos cinco son de los autores, que firman al final de la cinta
+972C  2770 DATAほりい,うえの,のせ,みやの,たにもと,はやさか,みとめ,もとやま,うえき,しおざき
+; El numero marcado no existe
+975D  2780 U$=USR1("「オカケニナっタ デンワバンゴウハ ゲンザイ ツカワレテ オリマセン.」|")
+; Cuatro pitidos, y Kuroki pide seriedad
+9795  2790 PLAY"V15OLFR4FR4FR4FR4":U$=USR1("クロキ「ボス まじめに やってくださいヨ」|"):GOTO2580
+; --- tono_de_llamada
+; Tres timbrazos, encendiendo y apagando la voz A
+97D6  2910 SOUND0,0:SOUND1,1:SOUND8,0:SOUND9,0:SOUND10,0:SOUND7,&HF8
+; Tres timbrazos, encendiendo y apagando la voz A
+97FB  2920 FORI=0TO2:FORX=0TO25:SOUND8,15:FORY=0TO12:NEXT Y:SOUND8,0:FOR Y=0 TO 12:NEXT Y:NEXT X
+; Tres timbrazos, encendiendo y apagando la voz A
+9838  2930 FORZ=0TO900:NEXT Z:NEXT I:RETURN
+
+; ===== LOS MENUS =====
+; Que verbos valen
+984F  2940 REM---V SET
+; --- que_verbos_valen
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+985D  2950 V=1:FORI=1TO10
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+986D  2960 IF((SC>4)*(SC<8))*((I=7)+(I=10))THEN3010
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+9895  2970 IF(SC=7)*(I=9)THEN3010
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+98AB  2980 IF(SC=8 OR SC=9)*(I=5 OR I=6)THEN3010
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+98CE  2990 IFSC=9 AND(I=4 OR I=8)THEN3010
+; Con las chicas no se mira ni se telefonea; en la pension no se pregunta ni se coge
+98E9  3000 VS(V)=I:V=V+1
+; V, cuantos han quedado
+98FB  3010 NEXT:V=V-1:RETURN
+; --- menu_de_verbos
+; "`": borra la columna del menu
+9909  3020 U$=USR1("`")
+; Un numero y el verbo en cada linea
+9918  3030 FORI=1TOV
+; Un numero y el verbo en cada linea
+9923  3040 IFJ=0THENPRESET(152,I*8)::PRINT#1,RIGHT$(STR$(I),1)
+; Un numero y el verbo en cada linea
+9947  3050 PRESET(160,I*8):PRINT#1,":";V$(VS(I))
+; Un numero y el verbo en cada linea
+9967  3060 NEXT
+; Con el mando, un asterisco en el primero
+996D  3070 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+9989  3080 SW=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+9992  3090 IFV=10THEN3110
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+99A0  3100 FORI=V+1TO10:VS(I)=0:NEXT
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+99B8  3110 RETURN
+; El menu de cosas
+99BE  3120 REM---oset
+; --- menu_de_cosas
+; Cuantas hay
+99CB  3130 O=LEN(PR$):FORI=1TO10:OS(I)=0:NEXT
+; De cada letra, que cosa es
+99EB  3140 FORI=1TOO:OS(I)=ASC(MID$(PR$,I,1))-176:NEXT
+; Un numero y la cosa en cada linea
+9A11  3150 U$=USR1("`")
+; Un numero y la cosa en cada linea
+9A20  3160 FORI=1TOO
+; Un numero y la cosa en cada linea
+9A2B  3170 IFJ=0THENPRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; Un numero y la cosa en cada linea
+9A4E  3180 PRESET(160,8*I):PRINT#1,":";O$(OS(I))
+; Un numero y la cosa en cada linea
+9A6E  3190 NEXT
+; Con el mando, un asterisco en la primera
+9A74  3200 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 0: es el menu de cosas
+9A90  3210 SW=0
+; Adonde? A quien? Que?
+9A99  3220 IFVC=1THENU$=USR1("どこに? "):GOTO3250
+; Adonde? A quien? Que?
+9AB8  3230 IFVC=9THENU$=USR1("だれを? "):GOTO3250
+; Adonde? A quien? Que?
+9AD7  3240 U$=USR1("なにを? ")
+
+; ===== ESPERAR UNA TECLA =====
+; --- espera_respuesta
+; Olvida las teclas de antes
+9AEA  3250 U=USR3(0)
+; --- hasta_que_elija
+; Hasta que haya algo elegido, o se arrepienta
+9AF6  3260 F=0:GOSUB3290:IFF+CTHENRETURN
+; Hasta que haya algo elegido, o se arrepienta
+9B0A  3280 GOTO 3260
+; --- mira_teclado_y_mando
+; Con J se pasa al mando
+9B14  3290 IF(SW<>2)*JTHEN3470
+; Mira el teclado
+9B27  3300 TM=0
+; Mira el teclado
+9B30  3310 I$=INKEY$:IFI$=""THEN3410
+; J: a partir de ahora, con el mando
+9B44  3320 IFSW<>2 AND(I$="J"ORI$="j")THENJ=1:GOTO 3430
+; C: se arrepiente
+9B6A  3330 IFI$="c"ORI$="C"THENC=1:U$=USR1("|"):RETURN
+; INTRO acaba el numero de telefono
+9B8E  3332 IFSW=2ANDI$=CHR$(13)THENF=1:RETURN
+; Solo valen las cifras; el 0 es el diez
+9BA8  3340 IFI$<"0"OR I$>"9"THEN3310
+; Solo valen las cifras; el 0 es el diez
+9BC0  3350 IFSW<>2 AND I$="0"THENI$="10"
+; Segun que menu sea
+9BDC  3360 ONSWGOTO3390,3421
+; La cosa elegida, y la escribe
+9BEC  3370 F=OS(VAL(I$)):IFF=0THEN3410
+; La cosa elegida, y la escribe
+9C06  3380 U$=USR1(O$(F)+"|"):F=VAL(I$):GOTO3420
+; El verbo elegido, y lo escribe
+9C29  3390 F=VS(VAL(I$)):IFF=0THEN3410
+; El verbo elegido, y lo escribe
+9C43  3400 U$=USR1(V$(F)+"|"):GOTO3420
+; Ocho vueltas sin nada, y sale
+9C5D  3410 TM=TM+1:IFTM<8THEN3310
+; Listo
+9C73  3420 RETURN
+; Otra cifra del telefono
+9C79  3421 TN$=TN$+I$:U$=USR1(I$):IFLEN(TN$)>10THENF=1:RETURN
+; Otra cifra del telefono
+9CA4  3422 RETURN
+; Tapa los numeros del menu
+9CAA  3430 LINE(152,0)-(159,119),1,BF
+; El asterisco en el primero
+9CC3  3450 SL=1:PRESET(152,8):PRINT#1,"*
+; El asterisco en el primero
+9CDB  3470 I=0
+; La palanca y el boton del mando 1
+9CE3  3480 S=STICK(1):T=STRIG(1)
+; J: otra vez con el teclado
+9CF7  3490 I$=INKEY$:IFI$="J"OR I$="j"THEN3700
+; C o el segundo boton: se arrepiente
+9D14  3495 IFI$="c"ORI$="C"ORSTRIG(3)THENC=1:U$=USR1("|"):RETURN
+; Nada, o solo la palanca
+9D3E  3500 IFS+T=0THEN3680
+; Nada, o solo la palanca
+9D4D  3510 IFT=0THEN3540
+; El boton: el que tiene el asterisco
+9D5A  3520 IFSWTHEN F=VS(SL):U$=USR1(V$(F)+"|"):RETURN
+; El boton: el que tiene el asterisco
+9D7F  3530 F=OS(SL):U$=USR1(O$(F)+"|"):F=SL:RETURN
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DA4  3540 '
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DAC  3550 IFS<>1THEN3610
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DBA  3560 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DD3  3570 SL=SL-1
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DDF  3580 IFSL<1 AND SWTHENSL=V
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9DF3  3590 IFSL<1 AND SW=0THENSL=O
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9E09  3600 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Hacia abajo, lo mismo
+9E23  3610 IFS<>5THEN3670
+; Hacia abajo, lo mismo
+9E31  3620 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia abajo, lo mismo
+9E4A  3630 SL=SL+1
+; Hacia abajo, lo mismo
+9E56  3640 IFSL>VAND SWTHENSL=1
+; Hacia abajo, lo mismo
+9E69  3650 IFSL>OAND SW=0THENSL=1
+; Hacia abajo, lo mismo
+9E7E  3660 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Cinco vueltas, y sale
+9E98  3670 '
+; Cinco vueltas, y sale
+9EA0  3680 I=I+1:IFI<5THEN3480
+; Cinco vueltas, y sale
+9EB3  3690 RETURN
+; Otra vez con los numeros
+9EB9  3700 '
+; Otra vez con los numeros
+9EC1  3710 LINE(152,0)-(159,119),1,BF
+; Otra vez con los numeros
+9EDA  3720 X=O:IFSWTHENX=V:GOTO3730
+; Otra vez con los numeros
+9EEF  3730 FORI=1TOX
+; Otra vez con los numeros
+9EFA  3740 PRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; Otra vez con los numeros
+9F18  3750 NEXT:J=0:GOTO3290
+
+; ===== ESPERAR Y LAS LISTAS =====
+; Espera el boton
+9F27  3760 REM---WAIT
+; --- espera_el_boton
+; "|" es un cambio de linea
+9F34  3770 COLOR15:U$=USR1("|[PUSH SPACE]")
+; --- boton_sin_letrero
+; La barra o el boton
+9F53  3780 S=STRIG(0)+STRIG(1):IFS=0THEN3780
+; La barra o el boton
+9F6E  3790 U$=USR1("|"):RETURN
+; La barra o el boton
+9F7F  3791 '
+; La barra o el boton
+9F87  3792 S=STRIG(0)+STRIG(1):IFS=0THEN3780
+; La barra o el boton
+9FA2  3793 RETURN
+; Los nombres de las cosas, en el orden de sus letras
+9FA8  3870 REM--- com area clear
+; Los nombres de las cosas, en el orden de sus letras
+9FC0  3880 DATAたかだのばば,さかえどおり,ルブラン,はるみふとう,したい
+; Los nombres de las cosas, en el orden de sus letras
+9FE8  3890 DATAしいん,したいの うわぎ,したいの ズボン,チラシ,もくげきしゃ
+; Los nombres de las cosas, en el orden de sus letras
+A012  3900 DATAはんにん,きょうき,ガイシャのちじん,だんがん,しゃしん
+; Los nombres de las cosas, en el orden de sus letras
+A038  3910 DATAあたりの ようす,ガイシャの つま,したいのはっけんしゃ,ガイシャのしゃしん,けいさつ てちょう
+; Los nombres de las cosas, en el orden de sus letras
+A070  3920 DATAたかだりょかん,ルブラン てんない,みせの いりぐち,よびこみの ひと,ガイシャの こと
+; Los nombres de las cosas, en el orden de sus letras
+A0A7  3930 DATAエミーの こと,エミー,ルナ,テーブル,アケミ
+; Los nombres de las cosas, en el orden de sus letras
+A0C5  3940 DATAビール,ルナの こと,ブラジャー,パンティー,おとこ
+; Los nombres de las cosas, en el orden de sus letras
+A0E9  3950 DATAおかみ,タヌキの おきもの,へやの なか,カバン,ハガキ
+; Los diez verbos
+A10D  3960 DATAいけ,しらべろ,さがせ,ききこみ,きけ,とれ,みろ,みせろ,よべ,でんわ
+; --- al_parar
+; Lo que haria CTRL y STOP: pitar
+A13B  10000 BEEP:RETURN
+; --- musica_del_titulo
+; Las tres voces, tres compases por linea
+A143  20000 PLAY"t136o4lv15e2.fo5","t132v14    l8o3ao2ao3ao2ao3ao2ao3ao2a","t136l8v12o4cr8cr8cr8cr8
+; Las tres voces, tres compases por linea
+A19C  20010 PLAY"t134edo4a6f6g6","o3ao2ao3ao2ao3ao2ao3ao2a","cr8cr8cr8cr8
+; Las tres voces, tres compases por linea
+A1DB  20020 PLAY"t138a-2a1.","o3bo2bo3bo2bo3bo2bo3bo2bo4d-o3d-o4d-o3d-o4d-o3d-o4d-o3d-","t138v14o4d1e1
+; Las tres voces, tres compases por linea
+A237  20030 PLAY"r4e2f","o4do3do4do3do4do3do4do3d","g2f2
+; Las tres voces, tres compases por linea
+A265  20040 PLAY"t134o5edo4a6f6g6","o4do3do4do3do4do3do4do3d","g2a2
+; Las tres voces, tres compases por linea
+A29E  20050 PLAY"a-1a-1","o4eo3eo4eo3eo4eo3eo4eo3eo4v14e1","o5c2.c8c24d24c24o4b1
+; Ya
+A2E4  20060 RETURN

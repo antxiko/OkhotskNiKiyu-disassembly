@@ -1,0 +1,116 @@
+# B linea titulo de un bloque; R linea nombre de una rutina; C linea o desde-hasta, que hace; V variable, que guarda
+B 10 EL ARRANQUE
+C 10 La orden con la que el autor lo grababa: ACT5MSX.BAS
+C 20 Reserva la memoria desde 9A00h, y la pantalla de dibujos
+C 25 CTRL y STOP no paran el programa: solo pita
+C 30 Casi todo son enteros; y un canal para escribir en la pantalla
+C 40-70 Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+C 71 Y tres mas para los creditos
+C 90-100 Los menus. Cosas solo hay dos
+C 110 Se empieza en la primera de nueve partes
+B 120 LAS NUEVE PARTES
+C 120-130 El dibujo de cada una
+C 150-160 Una detras de otra: aqui ya no hay vuelta atras
+C 170 Sobra: nadie llega a esta linea
+C 180 La confesion de Urata
+B 190 URATA HABLA
+R 190 urata_habla
+C 190 Ocho mensajes: el contrabando de la ayuda americana, el barco hundido con sus pescadores dentro, y el chantaje de Masuda
+C 200-210 En el pasillo, Shun lo junta todo: Tetsuji Nomura venga a su padre, y el siguiente es Akutsu
+C 220-230 La banda va hacia el lago Mashu: solo vale IR
+B 250 EN EL LAGO
+C 250 Makiko
+R 260 makiko_pide_ayuda
+C 260 Mi padre esta en esa isla
+C 270-280 Solo vale IR, y a la isla
+C 300 El diputado y su banda
+R 310 cara_a_cara
+C 310 Akutsu Hideo, sorprendido
+C 320-330 Seis verbos nuevos: pelear, huir, detener, esconderse, cantar y tomarse un sake y dormir
+C 340 Pelear: adelante
+C 350 El sake: Shun se harta y va el solo
+C 360 Huir, esconderse o cantar: a probar otra vez
+C 370 El mensaje de cada uno. Detener no lleva: vale lo mismo que pelear
+C 380 La pelea
+R 390 la_pelea
+C 390 A golpes, y con una frase prestada: "ya estas muerto"
+C 410 Despues
+R 420 todo_ha_terminado
+C 420 El hombre al que iban a matar es Tetsuji
+C 430 El padre y la hija
+R 440 padre_e_hija
+C 440 Tetsuji se entrega
+C 450 La despedida
+R 460 la_despedida
+C 460 A Tetsuji le queda poco de vida; si moria antes, irian a por su hija
+C 470 Un mes despues, en Tokio
+R 480 un_mes_despues
+C 480-490 Kuroki, y el menu de siempre
+C 500 Ya ha llegado la carta
+C 510 La quinta tiene otro mensaje
+C 520-530 Apunta que verbos se han usado
+C 540-560 Cuando se han usado los cinco: ha llegado una carta de Shun
+C 570-580 Cogerla, o mirarla
+C 600 El final
+R 610 la_foto
+C 610-620 La foto: Shun y Makiko, juntos. Kuroki nota que el jefe se ha puesto triste
+B 630 LA PREGUNTA
+R 630 pregunta
+C 630-640 "Jefe?": espera un verbo
+R 650 que_verbos_valen
+C 650 En las partes que solo se miran, ninguno
+C 660-670 Los seis de la pelea, o los cinco de siempre
+C 680 Los cinco
+C 690 Solo IR
+C 700 Los seis
+C 710 Ya esta
+B 720 LOS MENUS Y EL TECLADO
+R 720 menu_de_verbos
+C 720 Sin verbos no hay menu
+R 830 menu_de_cosas
+C 880 El nombre de la cosa
+C 910 SW a 0: es el menu de cosas
+C 920 Adonde?
+R 940 espera_respuesta
+C 950-960 Nada elegido todavia
+R 970 mira_teclado_y_mando
+C 1000 J: a partir de ahora, con el mando
+C 1030-1040 El 0 es el diez. Verbos o cosas
+C 1060 La cosa elegida, y la escribe
+C 1110 Tapa los numeros del menu
+C 1220 La cosa que tiene el asterisco
+C 1360 Recupera el sitio de la pantalla
+C 1440 Otra vez con los numeros
+R 1450 espera_el_boton
+C 1450 El letrero de apretar la barra
+C 1480 La isla y la carta
+C 1490 Los cinco verbos de siempre
+C 1500 Y los seis de la pelea
+B 1510 LOS CREDITOS
+C 1510 Limpia la zona del texto
+C 1580 El titulo. La rutina copia 512 bytes a la pantalla, y estos POKE le cambian de donde y adonde
+C 1590 Las demas copias van cuatro lineas de letras mas abajo
+C 1600-1610 La musica, compas a compas, mientras pasan los nombres
+C 1620 Guion: Yuji Horii
+C 1630-1680 Mas musica
+C 1685 Idea: Fumitaka Kojima
+C 1690-1720 Mas musica
+C 1725 Idea: Hiromi Miyano
+C 1730-1750 Mas musica
+C 1755 Produccion: Gozo Shiozaki
+C 1760-1790 Mas musica
+C 1795 Programa: Toshiyuki Ueno
+C 1800-1840 Mas musica
+C 1845 Colaboracion: Shigeto Motoyama
+C 1850-1880 Mas musica
+C 1885 Borra el ultimo nombre
+C 1890-1960 El final de la musica
+C 1961 Espera a que acabe
+C 1970 Borra, y una sola letra: "fin"
+C 1990 Espera el boton
+C 2000-2010 Y una ultima imagen, a toda pantalla. Aqui se queda
+R 10000 al_parar
+V A$ el acompanamiento de la musica
+V LT ha llegado la carta
+V MX la columna donde se escribe
+V MY la linea donde se escribe

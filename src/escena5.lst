@@ -1,0 +1,485 @@
+; Okhotsk ni Kiyu (ASCII, 1985) - escena5: el programa BASIC, comentado. Delante, la direccion en la memoria.
+; Las variables:
+;   A    lo que devuelve un mensaje: 0, nada; otra cosa, el sitio adonde se va
+;   A$   el acompanamiento de la musica
+;   C    se ha arrepentido
+;   F    lo elegido
+;   I    cuenta
+;   I$   la tecla, o un nombre
+;   J    se juega con el mando
+;   LT   ha llegado la carta
+;   MX   la columna donde se escribe
+;   MY   la linea donde se escribe
+;   O    cuantas cosas hay en el menu
+;   O$   los nombres de las cosas
+;   OS   que cosa va en cada linea
+;   PA   donde esta el dibujo
+;   PR$  las cosas que se ofrecen, una letra cada una
+;   S    la palanca, o el boton
+;   SC   donde esta
+;   SL   en que linea esta el asterisco
+;   SW   que menu es: 1, verbos; 0, cosas; 2, un telefono
+;   T    el boton
+;   TM   vueltas sin que pase nada
+;   U    lo que devuelve un dibujo; no se usa
+;   U$   lo que devuelve un texto; no se usa
+;   V    cuantos verbos hay en el menu
+;   V$   los verbos
+;   VS   que verbo va en cada linea
+;   X    espera
+;   Z    espera
+
+
+; ===== EL ARRANQUE =====
+; La orden con la que el autor lo grababa: ACT5MSX.BAS
+8001  10 'SAVE"ACT5MSX.BAS
+; Reserva la memoria desde 9A00h, y la pantalla de dibujos
+8019  20 CLEAR30,&H99FF:SCREEN2:COLOR 15,1,1:CLS
+; CTRL y STOP no paran el programa: solo pita
+8033  25 ON STOP GOSUB 10000:STOP ON:POKE&HFBB1,0
+; Casi todo son enteros; y un canal para escribir en la pantalla
+804C  30 DEFINT A-Z:OPEN "grp:"FOR OUTPUT AS #1
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8069  40 DEF USR0=&HA600
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8076  50 DEF USR1=&HA603
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8083  60 DEF USR2=&HA606
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8090  70 DEF USR3=&H156
+; Y tres mas para los creditos
+809D  71 DEF USR4=&HA609:DEF USR5=&HA60C:DEF USR6=&HA60F
+; "~": limpia la zona del texto
+80BC  80 U$=USR1("~")
+; Los menus. Cosas solo hay dos
+80CB  90 DIMV$(10),O$(10),VS(10),OS(10)
+; Los menus. Cosas solo hay dos
+80EC  100 RESTORE1480:FORI=1TO2:READO$(I):NEXT
+; Se empieza en la primera de nueve partes
+8105  110 SC=1
+
+; ===== LAS NUEVE PARTES =====
+; El dibujo de cada una
+810E  120 RESTORE130:FORI=1TOSC:READI$:NEXT:PA=VAL("&h"+I$):U=USR2(PA)
+; El dibujo de cada una
+813D  130 DATA b000,b1ee,b350,b556,b6f7,b884,bb56,bdb6,bed5
+; "Jefe?": espera un verbo
+8170  140 GOSUB650
+; Una detras de otra: aqui ya no hay vuelta atras
+8179  150 ONSCGOSUB190,260,310,390,420,440,460,480,610
+; Una detras de otra: aqui ya no hay vuelta atras
+81A5  160 SC=SC+1:GOTO120
+; Sobra: nadie llega a esta linea
+81B6  170 U$=USR1("|ボス? "):C=0:GOSUB940:IFCTHEN170
+; La confesion de Urata
+81DA  180 REM--SC50'
+
+; ===== URATA HABLA =====
+; --- urata_habla
+; Ocho mensajes: el contrabando de la ayuda americana, el barco hundido con sus pescadores dentro, y el chantaje de Masuda
+;    mensaje 51: Urata: Habrán sido Akutsu y los suyos. Es un presentimiento. Y no sé más. ¿Les basta? Pues váyanse ya.
+81E7  190 FORI=1TO8:A=USR(I):GOSUB1450:NEXT:A=USR(51):GOSUB1450
+; En el pasillo, Shun lo junta todo: Tetsuji Nomura venga a su padre, y el siguiente es Akutsu
+;    dibujo: Shun ata los cabos
+820D  200 PA=&HB0D6:U=USR2(PA):U$=USR1("|")
+; En el pasillo, Shun lo junta todo: Tetsuji Nomura venga a su padre, y el siguiente es Akutsu
+;    mensaje 9: ¡Jefe, malas noticias! ¡Los de Hokuryukai van hacia el lago Mashu! ¿No será...?
+822C  210 FORI=46TO50:A=USR(I):GOSUB1450:NEXT:A=USR(9)
+; La banda va hacia el lago Mashu: solo vale IR
+824E  220 GOSUB720:GOSUB630
+; La banda va hacia el lago Mashu: solo vale IR
+;    mensaje 10: ¡Ahora no es momento para eso!
+825C  230 IFF<>1THENA=USR(10):GOTO220
+; Ya
+8273  240 RETURN
+
+; ===== EN EL LAGO =====
+; Makiko
+8279  250 REM--sc53
+; --- makiko_pide_ayuda
+; Mi padre esta en esa isla
+;    mensaje 11: ¡Hemos llegado al lago Mashu! ¡Eh! ¿Esa no es Makiko Nomura?
+;    mensaje 12: Makiko: Mi padre está en esa isla... Que no haya más muertes... ¡Por favor!
+8285  260 U$=USR1("|"):A=USR(11):U$=USR1("|"):A=USR(12)
+; Solo vale IR, y a la isla
+82AF  270 GOSUB720:GOSUB630
+; Solo vale IR, y a la isla
+82BD  280 PR$="ア":GOSUB830:IFCTHEN270
+; Ya
+82D5  290 RETURN
+; El diputado y su banda
+82DB  300 REM--sc54
+; --- cara_a_cara
+; Akutsu Hideo, sorprendido
+82E7  310 FORI=13TO15:U$=USR1("|"):A=USR(I):NEXT
+; Seis verbos nuevos: pelear, huir, detener, esconderse, cantar y tomarse un sake y dormir
+8308  320 GOSUB720:GOSUB630
+; Seis verbos nuevos: pelear, huir, detener, esconderse, cantar y tomarse un sake y dormir
+8316  330 RESTORE370:FORI=1TOF:READX:NEXT
+; Pelear: adelante
+832B  340 IFX=0THENRETURN
+; El sake: Shun se harta y va el solo
+8336  350 IFF=6THENA=USR(X):RETURN
+; Huir, esconderse o cantar: a probar otra vez
+8348  360 A=USR(X):GOTO320
+; El mensaje de cada uno. Detener no lleva: vale lo mismo que pelear
+8358  370 DATA0,16,0,10,17,18
+; La pelea
+836D  380 REM--sc55
+; --- la_pelea
+; A golpes, y con una frase prestada: "ya estas muerto"
+;    mensaje 25: Mafioso B: Ugh...
+8379  390 U$=USR1("~"):FORI=19TO24:A=USR(I):U$=USR1("|"):FORX=0TO2000:NEXT:NEXT:A=USR(25)
+; Ya
+83B8  400 RETURN
+; Despues
+83BE  410 REM--sc56
+; --- todo_ha_terminado
+; El hombre al que iban a matar es Tetsuji
+;    mensaje 26: Jefe, perdone la espera. Al que iban a matar debe de ser Tetsuji, el hijo de Yasukichi Nomura. Está muy débil, parece enfermo.
+83CA  420 U$=USR1("|"):A=USR(26):GOSUB1450:RETURN
+; El padre y la hija
+83E8  430 REM--sc57
+; --- padre_e_hija
+; Tetsuji se entrega
+83F4  440 U$=USR1("|"):FORI=27TO30:A=USR(I):GOSUB1450:NEXT:RETURN
+; La despedida
+841C  450 REM--sc58
+; --- la_despedida
+; A Tetsuji le queda poco de vida; si moria antes, irian a por su hija
+8428  460 U$=USR1("|"):FORI=31TO34:A=USR(I):GOSUB1450:NEXT:RETURN
+; Un mes despues, en Tokio
+8450  470 REM--sc59
+; --- un_mes_despues
+; Kuroki, y el menu de siempre
+;    mensaje 35: Kuroki: Jefe, pronto hará un mes que volvió de Hokkaido.
+845C  480 U$=USR1("~"):A=USR(35)
+; Kuroki, y el menu de siempre
+8473  490 GOSUB720:GOSUB630
+; Ya ha llegado la carta
+8481  500 IFLT AND(F=4ORF=5)THEN570
+; La quinta tiene otro mensaje
+;    mensaje 41: Kuroki: ¿Jefe? ¿Qué le pasa? Es nuestra oficina de siempre.
+8498  510 IFF=5THENA=USR(41):GOTO530
+; Apunta que verbos se han usado
+84AE  520 A=USR(F+35)
+; Apunta que verbos se han usado
+84BC  530 :C(F)=1
+; Cuando se han usado los cinco: ha llegado una carta de Shun
+84C8  540 X=1:FORI=1TO5:IFC(I)=0THENX=0
+; Cuando se han usado los cinco: ha llegado una carta de Shun
+;    mensaje 43: Kuroki: Ah, por cierto. Ha llegado una carta de Saruwatari, el de Hokkaido.
+84E3  550 NEXT:IFLT=0ANDXTHENU$=USR1("||"):A=USR(43):LT=1
+; Cuando se han usado los cinco: ha llegado una carta de Shun
+850A  560 GOTO490
+; Cogerla, o mirarla
+8513  570 PR$="イ":X=F:GOSUB830:IFCTHEN490
+; Cogerla, o mirarla
+;    mensaje 40: Kuroki: Sí, aquí la tiene...
+852F  580 IFX=4THENA=USR(40):GOTO490
+; No hay a quien
+;    mensaje 42: Kuroki: A ver... ¿Eh? Viene una foto.
+8545  590 A=USR(42):RETURN
+; El final
+8553  600 REM--fine
+; --- la_foto
+; La foto: Shun y Makiko, juntos. Kuroki nota que el jefe se ha puesto triste
+;    mensaje 44: Kuroki: Son Saruwatari y... la de al lado será Makiko, de la que me habló usted. Se les ve muy felices. ¿Eh? ¿Jefe? ¿Por qué se ha quedado tan callado?
+;    mensaje 45: Kuroki: N-no me diga que... ¿Jefe? ¿Usted también, de Makiko...? Venga, diga algo. Eh, jefe...
+855F  610 U$=USR1("||"):A=USR(44):GOSUB1450:A=USR(45):GOSUB1450
+; La foto: Shun y Makiko, juntos. Kuroki nota que el jefe se ha puesto triste
+8589  620 GOTO1510
+
+; ===== LA PREGUNTA =====
+; --- pregunta
+; "Jefe?": espera un verbo
+8592  630 U$=USR1("|ボス? "):C=0:GOSUB940:IFCTHEN220
+; "Jefe?": espera un verbo
+85B6  640 RETURN
+; --- que_verbos_valen
+; En las partes que solo se miran, ninguno
+85BC  650 V=0:IFSC>3ANDSC<8THENRETURN
+; Los seis de la pelea, o los cinco de siempre
+85D1  660 IFSC=3THENRESTORE1500:FORI=1TO6:READV$(I):NEXT:GOTO680
+; Los seis de la pelea, o los cinco de siempre
+85F5  670 RESTORE1490:FORI=1TO5:READV$(I):NEXT
+; Los cinco
+860E  680 IFSC=1ORSC=8THENV=5:FORI=1TO5:VS(I)=I:NEXT
+; Solo IR
+8632  690 IFSC=2THENV=1:VS(I)=1
+; Los seis
+8648  700 IFSC=3THENV=6:FORI=1TO6:VS(I)=I:NEXT
+; Ya esta
+8667  710 RETURN
+
+; ===== LOS MENUS Y EL TECLADO =====
+; --- menu_de_verbos
+; Sin verbos no hay menu
+866D  720 IFV=0THENRETURN
+; Un numero y la cosa en cada linea
+8678  730 U$=USR1("`")
+; Un numero y el verbo en cada linea
+8687  740 FORI=1TOV
+; Un numero y la cosa en cada linea
+8692  750 IFJ=0THENPRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; Un numero y el verbo en cada linea
+86B5  760 PRESET(160,I*8):PRINT#1,":";V$(VS(I))
+; Un numero y la cosa en cada linea
+86D5  770 NEXT
+; Con el mando, un asterisco en la primera
+86DB  780 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+86F7  790 LOCATEMX,MY:SW=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+8707  800 IFV=10THEN820
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+8715  810 FORI=V+1TO10:VS(I)=0:NEXT
+; Ya
+872D  820 RETURN
+; --- menu_de_cosas
+; Cuantas hay
+8733  830 O=LEN(PR$):FORI=1TO10:OS(I)=0:NEXT:IFO>10THENO=10
+; De cada letra, que cosa es
+875E  840 FORI=1TOO:OS(I)=ASC(MID$(PR$,I,1))-176:NEXT
+; Un numero y la cosa en cada linea
+8784  850 U$=USR1("`")
+; Un numero y la cosa en cada linea
+8793  860 FORI=1TOO
+; Un numero y la cosa en cada linea
+879E  870 IF J=0 THENPRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; El nombre de la cosa
+87C3  880 PRESET(160,I*8):PRINT#1,":";O$(OS(I))
+; Un numero y la cosa en cada linea
+87E3  890 NEXT
+; Con el mando, un asterisco en la primera
+87E9  900 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 0: es el menu de cosas
+8805  910 LOCATEMX,MY:SW=0
+; Adonde?
+8815  920 IFF=1THENU$=USR1("どこに? "):GOTO940
+; Adonde? A quien? Que?
+8833  930 U$=USR1("なにを? ")
+; --- espera_respuesta
+; Olvida las teclas de antes
+8846  940 U=USR3(0)
+; Nada elegido todavia
+8852  950 F=0:C=0:GOSUB970:IFF+CTHENRETURN
+; Nada elegido todavia
+886A  960 GOTO950
+; --- mira_teclado_y_mando
+; Con J se pasa al mando
+8873  970 IFJTHEN1150
+; Mira el teclado
+887E  980 TM=0
+; Mira el teclado
+8887  990 I$=INKEY$:IFI$=""THEN1090
+; J: a partir de ahora, con el mando
+889B  1000 IFI$="J"ORI$="j"THENJ=1:GOTO1110
+; C: se arrepiente
+88B7  1010 IFI$="c"ORI$="C"THENC=1:U$=USR1("|"):RETURN
+; Solo valen las cifras; el 0 es el diez
+88DB  1020 IFI$<"0"ORI$>"9"THEN990
+; El 0 es el diez. Verbos o cosas
+88F2  1030 IFI$="0"THENI$="10"
+; El 0 es el diez. Verbos o cosas
+8906  1040 IFSWTHEN1070
+; La cosa elegida, y la escribe
+8912  1050 F=OS(VAL(I$)):IFF=0THEN1090
+; La cosa elegida, y la escribe
+892C  1060 U$=USR1(O$(F)+"|"):F=VAL(I$):RETURN
+; El verbo elegido, y lo escribe
+894C  1070 F=VS(VAL(I$)):IFF=0THEN1090
+; El verbo elegido, y lo escribe
+8966  1080 U$=USR1(V$(F)+"|"):GOTO1100
+; Ocho vueltas sin nada, y sale
+8980  1090 TM=TM+1:IFTM<8THEN990
+; Ya
+8996  1100 RETURN
+; Tapa los numeros del menu
+899C  1110 LINE(152,0)-(159,119),0,BF
+; La barra o el boton
+89B5  1120 '
+; El asterisco en el primero
+89BD  1130 SL=1:PRESET(152,8):PRINT#1,"*
+; La barra o el boton
+89D5  1140 '
+; El asterisco en el primero
+89DD  1150 I=0
+; La palanca y el boton del mando 1
+89E5  1160 S=STICK(1):T=STRIG(1)
+; J: otra vez con el teclado
+89F9  1170 I$=INKEY$:IFI$="J"ORI$="j"THEN1390
+; C o el segundo boton: se arrepiente
+8A15  1180 IFI$="c"ORI$="C"OR STRIG(3)THENC=1:U$=USR1("|"):RETURN
+; Nada, o solo la palanca
+8A40  1190 IFS+T=0THEN1370
+; Nada, o solo la palanca
+8A4F  1200 IFT=0THEN1230
+; El boton: el que tiene el asterisco
+8A5C  1210 IFSWTHENF=VS(SL):U$=USR1(V$(F)+"|"):RETURN
+; La cosa que tiene el asterisco
+8A80  1220 F=OS(SL):U$=USR1(O$(F)+"|"):F=SL:I$=STR$(F):RETURN
+; La barra o el boton
+8AAE  1230 '
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+8AB6  1240 IFS<>1THEN1300
+; Hacia abajo, lo mismo
+8AC4  1250 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+8ADD  1260 SL=SL-1
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+8AE9  1270 IFSL<1ANDSWTHENSL=V
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+8AFB  1280 IFSL<1ANDSW=0THENSL=O
+; Hacia abajo, lo mismo
+8B0F  1290 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Hacia abajo, lo mismo
+8B29  1300 IFS<>5THEN1360
+; Hacia abajo, lo mismo
+8B37  1310 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia abajo, lo mismo
+8B50  1320 SL=SL+1
+; Hacia abajo, lo mismo
+8B5C  1330 IFSL>VANDSWTHENSL=1
+; Hacia abajo, lo mismo
+8B6E  1340 IFSL>OANDSW=0THENSL=1
+; Hacia abajo, lo mismo
+8B82  1350 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Recupera el sitio de la pantalla
+8B9C  1360 LOCATEMX,MY
+; Cinco vueltas, y sale
+8BA7  1370 I=I+1:IFI<5THEN1160
+; Ya
+8BBA  1380 RETURN
+; La barra o el boton
+8BC0  1390 '
+; Otra vez con los numeros
+8BC8  1400 LINE(152,0)-(159,119),1,BF
+; Otra vez con los numeros
+8BE1  1410 X=O:IFSWTHENX=V:GOTO1420
+; Otra vez con los numeros
+8BF6  1420 FORI=1TOX
+; Otra vez con los numeros
+8C01  1430 PRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; Otra vez con los numeros
+8C1F  1440 NEXT:J=0:LOCATEMX,MY:GOTO970
+; --- espera_el_boton
+; El letrero de apretar la barra
+8C35  1450 U$=USR1("|[PUSH SPACE]")
+; La barra o el boton
+8C50  1460 S=STRIG(0)+STRIG(1):IFS=0THEN1460
+; La barra o el boton
+8C6B  1470 U$=USR1("|"):RETURN
+; La isla y la carta
+8C7C  1480 DATAカムイッシュ,てがみ
+; Los cinco verbos de siempre
+8C8D  1490 DATAいけ,しらべろ,ききこみ,とれ,みろ
+; Y los seis de la pelea
+8CA6  1500 DATAたたかう,にげる,たいほする,かくれる,うたをうたう,サケのんでねる
+
+; ===== LOS CREDITOS =====
+; Limpia la zona del texto
+8CD0  1510 U$=USR1("~")
+; El titulo. La rutina copia 512 bytes a la pantalla, y estos POKE le cambian de donde y adonde
+8CDF  1580 POKE &HA85B,&H10:POKE &HA860,&HC2:A=USR4(0)
+; Las demas copias van cuatro lineas de letras mas abajo
+8CFF  1590 POKE&HA85B,&H14
+; La musica, compas a compas, mientras pasan los nombres
+8D0C  1600 A$="s0m12000t134L8O2co3co2co3c4co2co3co2eo3eo2eo3e4eo2eo3e
+; La musica, compas a compas, mientras pasan los nombres
+8D4B  1610 PLAY "t136o4V12E4.R8L8EFGO5C4.OLGFE","t138o4V12C2.E2.DC",A$
+; Guion: Yuji Horii
+8D88  1620 POKE&HA860,&HC4:A=USR4(0)
+; Mas musica
+8D9D  1630 A$="O1Bo2Bo1Bo2BO2Eo3Eo2A-o3A-o2Ao3Ao2Ao3A4Ao2Go3G
+; Mas musica
+8DD4  1640 PLAY "t138D2L6FED8R32D4.E16D16C4O3B8OC8","t139O3B2ODO3B2B8OC16O3B16A2",A$
+; Mas musica
+8E1F  1650 A$="o2Fo3Fo2Fo3F4Fo2Fo3Fo2Eo3Eo2Eo3E4FGE
+; Mas musica
+8E4C  1660 PLAY "t136OL8A.R16A.R16ABO5COG2O5COG4E4","t138OF1E2E8F8C4",A$
+; Mas musica
+8E8B  1670 A$="o2Do3Do2Do3D4DFDo2Go3Go2Go3G4GDO2G
+; Mas musica
+8EB6  1680 PLAY "t138D1D1","t138F2A2B2G2",A$
+; Idea: Fumitaka Kojima
+8ED9  1685 POKE&HA860,&HC6:A=USR4(0)
+; Mas musica
+8EEE  1690 A$="t134L8O2co3co2co3c4co2co3co2eo3eo2eo3e4eo2eo3e
+; Mas musica
+8F25  1700 PLAY "t136V12E4.R8L8EFGO5C4.OLGFE","t138V12C2.E2.DC",A$
+; Mas musica
+8F5E  1710 A$="O1Bo2Bo1Bo2BO2Eo3Eo2A-o3A-o2Ao3Ao2Ao3A4Ao2Go3G
+; Mas musica
+8F95  1720 PLAY "D2L6FED8R32D4.E16D16C4O3B8OC8","O3B2ODO3B2B8OC16O3B16A2",A$
+; Idea: Hiromi Miyano
+8FD8  1725 POKE&HA860,&HC8:A=USR4(0)
+; Mas musica
+8FED  1730 A$="o2Fo3Fo2Fo3F4Fo2Fo3Fo2Eo3Eo2Eo3E4FGE
+; Mas musica
+901A  1740 PLAY "OL8A.R16A.R16ABO5COG2O5COG4E4","OF1E2E8F8C4",A$
+; Mas musica
+9051  1750 PLAY "D2G2O5D4.OB8LO5CD","F1G1","o2Do3Do2Do3Do2Do3Do2Do3Do2Go3Go2Go3Go2go3go2go3g
+; Produccion: Gozo Shiozaki
+90A4  1755 POKE&HA860,&HCA:A=USR4(0)
+; Mas musica
+90B9  1760 PLAY "t138E4.R8L8EFECD2LCD","t139G1F1","t138o2a4.a8a2G4.G8G2
+; Mas musica
+90F7  1770 PLAY "L8E.R16E.R16EFG4","G2.E","f4.f8f2
+; Mas musica
+9120  1780 PLAY "t138D2R8L8EDC1R8","t138F2.F8F8F1","Lg.g8gg8FL8FFFFFFF
+; Mas musica
+915D  1790 PLAY "LEOAO5CDE2E8F8E4","C1D1","FFFFFFFFG4g4g4g4
+; Programa: Toshiyuki Ueno
+918F  1795 POKE&HA860,&HCC:A=USR4(0)
+; Mas musica
+91A4  1800 PLAY "LDCOBG","F1","o2Go3Go2Go3Go2Go3Go2Go3G
+; Mas musica
+91D2  1810 A$="L8O2co3co2co3c4co2co3co2eo3eo2eo3e4eo2eo3e
+; Mas musica
+9205  1820 PLAY "V12E4.R8L8EFGO5C4.OLGFE","V12C2.E2.DC",A$
+; Mas musica
+9236  1830 A$="O1Bo2Bo1Bo2BO2Eo3Eo2A-o3A-o2Ao3Ao2Ao3A4Ao2Go3G
+; Mas musica
+926D  1840 PLAY "D2L6FED8R32D4.E16D16C4O3B8OC8","O3B2ODO3B2B8OC16O3B16A2",A$
+; Colaboracion: Shigeto Motoyama
+92B0  1845 POKE&HA860,&HCE:A=USR4(0)
+; Mas musica
+92C5  1850 A$="o2Fo3Fo2Fo3F4Fo2Fo3Fo2Eo3Eo2Eo3E4FGE
+; Mas musica
+92F2  1860 PLAY "OL8A.R16A.R16ABO5COG2O5COG4E4","OF1E2E8F8C4",A$
+; Mas musica
+9329  1870 A$="o2Do3Do2Do3D4Do2Fo3Do2Go3Go2Go3G4Go2DO2G
+; Mas musica
+935A  1880 PLAY "D1D1","F2A2B2G2",A$
+; Borra el ultimo nombre
+9375  1885 LINE(0,160)-(255,175),1,BF
+; El final de la musica
+938E  1890 A$="L8O2co3co2co3c4co2co3co2eo3eo2eo3e4eo2eo3e
+; El final de la musica
+93C1  1900 PLAY "V12E4.R8L8EFGO5C4.OLGFE","V12C2.E2.DC",A$
+; El final de la musica
+93F2  1910 A$="O1Bo2Bo1Bo2BO2Eo3Eo2A-o3A-o2Ao3Ao2Ao3A4Ao2Go3G
+; El final de la musica
+9429  1920 PLAY "D2L6FED8R32D4.E16D16C4O3B8OC8","O3B2ODO3B2B8OC16O3B16A2",A$
+; El final de la musica
+946C  1930 A$="o2Fo3Fo2Fo3F4Fo2Fo3Fo2Eo3Eo2Eo3E4FGE
+; El final de la musica
+9499  1940 PLAY "OL8A.R16A.R16ABO5COG2O5COG4E4","OF1E2E8F8C4",A$
+; El final de la musica
+94D0  1950 PLAY "D4.F4D8L16FED8","O3B2.G4","o1bo2bo1bo2bo1bo2bo1bo2b
+; El final de la musica
+950B  1960 PLAY "C2.","G2.","o2co3co2co3co2c
+; Espera a que acabe
+952E  1961 IF PLAY(0) THEN 1961
+; Borra, y una sola letra: "fin"
+953F  1970 U$=USR1("~"):A=USR5(0)
+; Espera el boton
+9556  1990 IF STRIG(0)=0 AND STRIG(1)=0 THEN 1990
+; Y una ultima imagen, a toda pantalla. Aqui se queda
+9574  2000 CLS:A=USR6(0)
+; Y una ultima imagen, a toda pantalla. Aqui se queda
+9582  2010 GOTO 2010
+; --- al_parar
+; Lo que haria CTRL y STOP: pitar
+958C  10000 BEEP:RETURN

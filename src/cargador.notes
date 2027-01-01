@@ -1,0 +1,74 @@
+# El cargador, distinto en cada cinta. Direcciones del de la 4, que es el que mas tiene.
+@e800 empieza pide la contrasena, pone el titulo y carga
+ld hl,e92f ; el titulo
+@e816 carga_la_segunda el segundo bloque de la cinta 4: aqui llega la escena 4 al acabar
+ld hl,e9f2 ; un cambio de linea
+ld hl,e976 ; cargando
+ld d,05 ; la escena 5
+@e827 arranca_el_basic
+ld a,ff ; y que CTRL y STOP no lo paren
+ld de,(f676) ; donde empieza el programa
+call 4257 ; la rutina del BASIC que enlaza las lineas
+ld hl,e88e ; RUN, ya convertido
+ld bc,0004 ; cuatro bytes
+jp 4601 ; y que lo ejecute, como si se acabara de escribir
+@e847 reconoce_el_programa le dice al BASIC que hay un programa y donde acaba
+ld (hl),01 ; el primer byte no puede ser cero
+call 4253 ; la rutina del BASIC que enlaza las lineas
+@e851 busca_el_final
+ld (f6c2),hl ; donde empiezan las variables
+ld (f7b5),hl ; y otra vez
+ld de,000b ; once mas
+ld (f6c4),hl ; donde empiezan las listas
+ld (f6c6),hl ; y donde hay sitio libre
+or e ; la ultima linea lleva un cero
+@e86d pide_la_contrasena sin ella no carga
+call 006f ; pantalla de texto
+ld hl,e9db ; la palabra
+call 00ae ; lo que se escriba, hasta INTRO
+jr c,e86d ; ha apretado STOP: otra vez
+ld de,e9f5 ; la buena, con uno de mas en cada letra
+@e87f compara_la_contrasena
+or a ; se ha acabado: es la buena
+dec a ; quita el uno de mas
+cp (hl) ; no es la misma letra
+@e88b contrasena_buena
+ld d,04 ; que escena es
+@e892 lee_la_cinta busca el bloque de la escena D y lo carga
+call 00e1 ; la cabecera
+@e89a busca_la_marca
+ld b,10 ; dieciseis veces el numero de la escena
+@e89c busca_la_marca_2
+cp d ; es otra escena: sigue
+ld hl,e985 ; SCENE#
+add a,d ; y su numero
+call 00e7 ; para el motor
+call 00e1 ; la cabecera del bloque grande
+@e8bd otra_vez_la_marca
+ld b,10 ; otras dieciseis veces
+@e8bf otra_vez_la_marca_2
+cp d ; tiene que ser la misma
+ld l,a ; adonde va
+ld h,a ; byte alto
+ld e,a ; y hasta donde
+ld d,a ; byte alto
+@e8d8 un_trozo
+ld b,00 ; 256 bytes
+ld c,b ; y su suma
+@e8db un_byte_del_trozo
+cpl ; se suman tal como van en la cinta
+cp c ; la suma tiene que salir
+sbc hl,de ; no ha acabado
+@e8f5 lee_un_byte lee un byte y le da la vuelta a los bits
+call 00e4 ; de la cinta
+cpl ; en la cinta va al reves
+jr c,e902 ; la cinta ha fallado
+@e902 error_de_lectura
+call 00e7 ; para el motor
+cp 05 ; la segunda parte: antes, pantalla de texto
+cp 04 ; con la primera no hay arreglo
+@e918 se_queda_aqui
+ld hl,e9a9 ; con la segunda se puede rebobinar
+call 009f ; una tecla, y otra vez
+@e926 escribe_hasta_el_cero escribe un texto
+or a ; un cero lo acaba

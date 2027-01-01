@@ -1,0 +1,795 @@
+; Okhotsk ni Kiyu (ASCII, 1985) - escena3: el programa BASIC, comentado. Delante, la direccion en la memoria.
+; Las variables:
+;   A    lo que devuelve un mensaje: 0, nada; otra cosa, el sitio adonde se va
+;   A$   la contrasena, y el acompanamiento de la musica
+;   BA   el numero del primer mensaje de la lista
+;   C    se ha arrepentido
+;   CB   la camara esta rota
+;   F    lo elegido
+;   HY   los recien casados ya han hablado
+;   I    cuenta
+;   I$   la tecla, o un nombre
+;   J    se juega con el mando
+;   K0   le han nombrado la pension Kagaya
+;   K1   le han nombrado Hakodate
+;   K2   sabe de la mujer del pelo largo
+;   K3   le han nombrado Todowara
+;   K4   ha encontrado la Marimoya
+;   K5   le han nombrado la Marimoya
+;   K6   el marinero puede hablar de Todowara
+;   K7   el de la tienda puede hablar de la pension
+;   KM   ha visto el cartel del musgo
+;   M$   la letra de lo elegido
+;   M1   la del puesto ha reconocido al muerto
+;   M2   el marinero le ha reconocido
+;   M3   el de la tienda le ha reconocido
+;   M4   la duena de la Kagaya le ha reconocido
+;   M5   el de la Marimoya ha visto la foto de Shiraki
+;   MI   ya ha hablado con Makiko
+;   MK   ha estado en la Marimoya
+;   MV   adonde se va
+;   MX   la columna donde se escribe
+;   MY   la linea donde se escribe
+;   O    cuantas cosas hay en el menu
+;   O$   los nombres de las cosas
+;   OS   que cosa va en cada linea
+;   P1   tiene la foto A
+;   P2   tiene la foto B
+;   PA   donde esta el dibujo
+;   PB   cuantos banderines ha comprado
+;   PR$  las cosas que se ofrecen, una letra cada una
+;   S    la palanca, o el boton
+;   S1   ha visto la media del cuello
+;   SC   donde esta
+;   SL   en que linea esta el asterisco
+;   SM   el fotografo ha visto la foto
+;   SW   que menu es: 1, verbos; 0, cosas; 2, un telefono
+;   T    el boton
+;   TM   vueltas sin que pase nada
+;   U    lo que devuelve un dibujo; no se usa
+;   U$   lo que devuelve un texto; no se usa
+;   UK   sabe que el barrio de Hotaru no existe
+;   V    cuantos verbos hay en el menu
+;   V$   los verbos
+;   VC   el verbo elegido
+;   VS   que verbo va en cada linea
+;   X    espera
+;   Y    espera
+;   YT   la duena ha sacado el registro
+;   Z    espera
+
+
+; ===== EL ARRANQUE =====
+; La orden con la que el autor lo grababa: act3msx.bas
+8001  1 'save"act3msx.bas
+; Reserva la memoria desde A600h para los mensajes, el codigo y los dibujos
+8019  10 CLEAR300,&HA5FF:DEFINT A-Z
+; CTRL y STOP no paran el programa: solo pita
+802C  25 ON STOP GOSUB 10000:STOP ON:POKE &HFBB1,0
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8046  30 DEF USR0=&HC200
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8053  40 DEF USR1=&HC203
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+8060  50 DEF USR2=&HC206
+; Las rutinas en codigo maquina: el mensaje N, un texto, un dibujo, y olvidar las teclas
+806D  60 DEF USR3=&H156
+; La pantalla de dibujos, y un canal para escribir en ella
+807A  70 SCREEN2:COLOR15,1,1:CLS
+; La pantalla de dibujos, y un canal para escribir en ella
+808B  80 OPEN"GRP:"FOR OUTPUT AS #1
+; "~": limpia la zona del texto
+80A1  90 U$=USR1("~")
+; Los menus
+80B0  100 DIMV$(10),O$(55),VS(10),OS(10)
+; Los cincuenta y dos nombres de cosas y los diez verbos
+80D1  110 RESTORE2980:FORI=1TO52:READO$(I):NEXT
+; Los cincuenta y dos nombres de cosas y los diez verbos
+80EB  120 FORI=1TO10:READV$(I):NEXT
+; Se empieza en Shiretoko Goko, ante el cuarto muerto
+8100  130 SC=1
+
+; ===== CADA SITIO =====
+; Donde esta el dibujo de este sitio
+8109  140 Y=0:RESTORE160:FORI=1TOSC:READI$:NEXT:PA=VAL("&h"+I$)
+; El lago Mashu, sin Makiko, si ya se ha hablado con ella
+;    dibujo: El lago Mashu, ya sin ella
+8133  150 IFSC=9ANDMITHENPA=&HD8AD
+; Los dibujos. El doce no lleva: por ahi no se pasa
+8147  160 DATAC500,C8CD,CA0F,CB8B,CCD8,CE61,D345,D514,D703,D96C,DAB4,,DC5E,DDC4,DF06
+; Lo dibuja, y mira que verbos valen
+8193  170 U=USR2(PA):GOSUB2170
+; Shun dice donde estais
+81A5  180 U$=USR1("|"):IFSC=1THENU$=USR1("シュン「しれとこごこ です」|")
+; Shun dice donde estais
+81D5  190 IFSC=5THENU$=USR1("シュン「おみやげや です」|")
+; Shun dice donde estais
+81F9  200 IFSC=9THENU$=USR1("シュン「ましゅうこです」|"):IFMITHEN250
+; El mensaje de llegada
+8223  210 RESTORE250:FORI=1TOSC:READX:NEXT:A=USR(X)
+; Con las seis pistas del caso, el encargado de la Marimoya sabe ya algo nuevo: el doce es el once, otra vez
+;    mensaje 146: Encargado: ¡Pareja, por aquí! Ah, el policía del otro día...
+8240  220 IFSC=11ANDMK*MI*KM*UK*SM*M5THENU$=USR1("|"):A=USR(146):SC=12:GOTO260
+; Y alguno lleva un segundo mensaje
+827B  230 IFSC=5ORSC=6ORSC=9ORSC=11THENU$=USR1("|"):A=USR(X+1)
+; Y alguno lleva un segundo mensaje
+82A9  240 IFSC=11THENMK=1
+; Que mensaje en cada sitio
+82B9  250 DATA1,22,40,51,66,86,106,112,117,133,138,138,155,162
+
+; ===== LA PREGUNTA =====
+; "Jefe?": espera un verbo
+82EF  260 GOSUB2240
+; "Jefe?": espera un verbo
+82F8  270 U$=USR1("|ボス? "):C=0:GOSUB2460:IFCTHEN260
+; El verbo elegido
+831C  280 VC=F
+; A la rutina de cada verbo
+8325  290 ONVCGOSUB340,470,740,900,930,1370,1560,1680,1930,2110
+; Se ha arrepentido
+8355  300 IFCTHEN260
+; En Todowara cuenta cuantos verbos distintos se han usado
+8360  310 IFSC=13THENF(VC)=1
+; A otro sitio, o a por otra orden
+8373  320 IFMVTHENSC=MV:MV=0:GOTO140
+; A otro sitio, o a por otra orden
+838B  330 GOTO260
+
+; ===== IR =====
+; --- ir
+; De Todowara no se va uno asi como asi
+;    mensaje 156: ¿Adónde quiere ir dejando aquí el cadáver?
+8394  340 IFSC=13THENA=USR(156):RETURN
+; Los sitios de siempre y los que se hayan descubierto
+83A9  350 RESTORE460:FORI=1TOSC:READPR$:NEXT
+; Los sitios de siempre y los que se hayan descubierto
+83C1  360 IFK0*(SC>2ANDSC<6)THENPR$=PR$+"カ
+; Los sitios de siempre y los que se hayan descubierto
+83E0  370 IFK1*(SC=3ORSC=5ORSC=6 OR(SC>7ANDSC<13))THENPR$=PR$+"キ
+; Los sitios de siempre y los que se hayan descubierto
+8412  380 IFK2*(SC=2ORSC=3 OR(SC>4ANDSC<8))THENPR$=PR$+"ク
+; Los sitios de siempre y los que se hayan descubierto
+843E  390 IFK4*(SC>7ANDSC<11)THENPR$=PR$+"サ
+; Los sitios de siempre y los que se hayan descubierto
+845E  400 IFK3*(SC=3ORSC=4 OR(SC>6ANDSC<13))THENPR$=PR$+"シ
+; El elegido. El doce, Notsuke, es el trece
+848B  410 GOSUB2340:IFCTHENRETURN
+; El elegido. El doce, Notsuke, es el trece
+8499  420 MV=ASC(MID$(PR$,VAL(I$),1))-176:IFMV=12THENMV=13
+; De los demas se sale sin mas
+84C5  430 IFSC<>9ORMI<>0THENRETURN
+; Al irse del lago, Makiko le llama... y se queda en nada
+;    mensaje 128: Makiko: Ah, señor policía, espere...
+;    mensaje 129: ¿Pasa algo?
+84D8  440 A=USR(128):U$=USR1("|"):A=USR(129):FOR U=0 TO 3000:NEXT
+; Al irse del lago, Makiko le llama... y se queda en nada
+;    mensaje 130: Makiko: Ah... no, nada. Mucho ánimo con la investigación.
+;    mensaje 131: ¡SÍ!
+8505  450 U$=USR1("|"):A=USR(130):U$=USR1("|"):A=USR(131):FORI=0TO800:NEXT:U$=USR1("|"):MI=1:RETURN
+; Que sitios se ofrecen desde cada uno
+854C  460 DATA イ,アウ,イエオ,イウ,ウエ,イウオ,ウ,ウケコ,ウクコ,ウクケ,ウクケコ,ウクケコ
+
+; ===== REGISTRAR =====
+; --- registrar
+; Las cosas de cada sitio y el mensaje de la primera. En el lago, ademas, Makiko
+857D  470 RESTORE720:FORI=1TOSC:READPR$,BA:NEXT:IFSC=9ANDMI=0THENPR$=PR$+"て
+; En Shiretoko Goko: el cadaver, la causa y la ropa; al ver la causa aparece la media
+85AE  480 IFSC<>1THEN530
+; En Shiretoko Goko: el cadaver, la causa y la ropa; al ver la causa aparece la media
+85BD  490 IFS1THENPR$=PR$+"チ
+; En Shiretoko Goko: el cadaver, la causa y la ropa; al ver la causa aparece la media
+85D0  500 GOSUB2130:IFCTHENRETURN
+; En Shiretoko Goko: el cadaver, la causa y la ropa; al ver la causa aparece la media
+85DE  510 A=USR(F+1):IFF<3THENS1=1
+; Ya
+85F5  520 RETURN
+; En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+85FB  530 IFSC<>6THEN580
+; En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+860A  540 IFYTTHENPR$=PR$+"ン
+; En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+861D  550 GOSUB2130:IFCTHENRETURN
+; En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+862B  560 IFF=3THENK1=1
+; En la pension Kagaya: el registro de huespedes lleva una direccion falsa de Hakodate
+8639  570 A=USR(F+87):RETURN
+; En el lago Kussharo
+8649  580 IFSC<>10THEN650
+; En el lago Kussharo
+8659  590 GOSUB2130:IFCTHENRETURN
+; En el lago Kussharo
+8667  600 IFF=1THENRETURN
+; El cartel de los marigoke, el musgo redondo que flota en la orilla, escrito encima del dibujo. Es la pista que resuelve un crimen
+;    dibujo: El cartel de los marigoke
+8672  610 U=USR2(&HDA5A):COLOR1:PSET(44,36),15:PRINT#1,"- マリゴケ -
+; El cartel de los marigoke, el musgo redondo que flota en la orilla, escrito encima del dibujo. Es la pista que resuelve un crimen
+869E  620 PSET(32,48),15:PRINT#1," なみうちぎわを ちゅ":PSET(32,56),15:PRINT#1,"ういしてみましょう.ちゃ
+; El cartel de los marigoke, el musgo redondo que flota en la orilla, escrito encima del dibujo. Es la pista que resuelve un crimen
+86DF  630 PSET(32,64),15:PRINT#1,"いろの まるいコケ が":PSET(32,72),15:PRINT#1,"ただよっていること が":PSET(32,80),15:PRINT#1,"あります.これを マリゴ
+; El cartel de los marigoke, el musgo redondo que flota en la orilla, escrito encima del dibujo. Es la pista que resuelve un crimen
+8741  640 PSET(32,88):PRINT#1,"ケと いいます.":COLOR15:KM=1:GOSUB 2950:U=USR2(PA):RETURN
+; En la posada Marimoya
+8777  650 IFSC<>11ANDSC<>12THEN680
+; En la posada Marimoya
+;    mensaje 89: No hay nada especial.
+878E  660 GOSUB2130:IFC=0THENA=USR(89)
+; Ya
+87A4  670 RETURN
+; En los demas, la rutina comun
+87AA  680 IFSC<>13THEN2130
+; EN TODOWARA: cuando se han probado ocho verbos distintos, el cuerpo se mueve: no estaba muerta. Y al hospital
+87BA  690 Y=0:FORI=1TO10:IFF(I)THENY=Y+1
+; EN TODOWARA: cuando se han probado ocho verbos distintos, el cuerpo se mueve: no estaba muerta. Y al hospital
+;    mensaje 161: ¡Ah! ¡El cadáver ha gemido! ¡No estaba muerta! ¡Eh, aguante! ¡Aguante!
+87D6  700 NEXT:IFY=8THENMV=14:A=USR(161):GOSUB2950:GOTO320
+; EN TODOWARA: cuando se han probado ocho verbos distintos, el cuerpo se mueve: no estaba muerta. Y al hospital
+87F9  710 GOTO2130
+; Las cosas y los mensajes
+8802  720 DATAセソタ,0,ニヌ,23,ムオ,41,ヤユ,52,モリ,68,ワナ,0,ム,89,ちつ,171,ち,119
+; Las cosas y los mensajes
+883C  730 DATAちと,134,ナ゛,0,ナ゛,0,セ,157
+
+; ===== BUSCAR =====
+; --- buscar
+; En Goko y en el aparcamiento va aparte
+8858  740 IFSC<3THENONSCGOTO880,890
+; La mujer del pelo largo, el coche y lo que haya en cada sitio
+886E  750 BA=0:PR$="メネ
+; La mujer del pelo largo, el coche y lo que haya en cada sitio
+887F  760 IFSC=5THENPR$=PR$+"ル
+; La mujer del pelo largo, el coche y lo que haya en cada sitio
+8894  770 IFSC=7THENPR$=PR$+"た
+; La mujer del pelo largo, el coche y lo que haya en cada sitio
+88A9  780 IFK5THENPR$=PR$+"サ
+; La mujer del pelo largo, el coche y lo que haya en cada sitio
+88BC  790 GOSUB2130:IFCTHENRETURN
+; Lo que contesta. En Hakodate, la calle del registro no existe
+;    mensaje 44: No sabemos ni el color ni la forma del coche. ¿Cómo lo busco?
+88CA  800 IFM$="ネ"THENA=USR(44):RETURN
+; Lo que contesta. En Hakodate, la calle del registro no existe
+88E0  810 IFM$<>"メ"THEN840
+; Lo que contesta. En Hakodate, la calle del registro no existe
+;    mensaje 43: Solo sabemos que es una mujer de pelo largo, ¿cómo la buscamos?
+88F1  820 IFK2THENA=USR(43):RETURN
+; Lo que contesta. En Hakodate, la calle del registro no existe
+;    mensaje 45: Sin saber nada, no se puede buscar.
+8903  830 A=USR(45):RETURN
+; Lo que contesta. En Hakodate, la calle del registro no existe
+;    mensaje 70: Hay un banderín que pone Utoro. Seguro que a alguien le hace ilusión.
+8911  840 IFM$="ル"THENA=USR(70):RETURN
+; Lo que contesta. En Hakodate, la calle del registro no existe
+;    mensaje 108: Jefe, resulta que ese barrio no existe. Esos dos dieron una dirección falsa.
+8927  850 IFM$="た"THENA=USR(108):UK=1:RETURN
+; La posada Marimoya: se encuentra en el lago Akan
+;    mensaje 113: He encontrado una pensión que se llama Marimoya.
+8942  860 IFM$="サ"ANDSC=8THENA=USR(113):K4=1:RETURN
+; La posada Marimoya: se encuentra en el lago Akan
+;    mensaje 121: Por aquí no hay nada que se llame así.
+8962  870 A=USR(121):RETURN
+; En Goko y en el aparcamiento
+8970  880 PR$="ツテ":BA=6:GOTO2130
+; En Goko y en el aparcamiento
+8987  890 PR$="ネツテ":BA=25:GOTO2130
+
+; ===== SONDEAR =====
+; --- sondear
+; En el lago, si Makiko ya se ha ido, no hay nadie
+;    mensaje 132: Pero si no hay nadie.
+89A0  900 IFSC=9ANDMITHENA=USR(132):RETURN
+; Un mensaje por sitio
+89B7  910 RESTORE920:FORI=1TOSC:READA:NEXT:A=USR(A):RETURN
+; Un mensaje por sitio
+89D6  920 DATA8,28,46,28,28,28,109,114,28,136,28,28,136
+
+; ===== PREGUNTAR =====
+; --- preguntar
+; Segun donde este
+8A05  930 ONSCGOTO940,950,990,1000,1050,1100,1140,1160,1170,1200,1210,1220,1200,1270
+; No hay a quien
+;    mensaje 9: ¿A quién le pregunto?
+8A45  940 A=USR(9):RETURN
+; A la del puesto: si ya ha reconocido al muerto, habla de la pareja y de donde venian
+8A52  950 PR$="ノハ":IFM1THENPR$="ハヒ
+; A la del puesto: si ya ha reconocido al muerto, habla de la pareja y de donde venian
+8A6B  960 BA=0:GOSUB2130:IFCTHENRETURN
+; A la del puesto: si ya ha reconocido al muerto, habla de la pareja y de donde venian
+8A7E  970 IFM1THENA=USR(F+29):IFF=2THENK2=1:RETURN ELSE RETURN
+; A la del puesto: si ya ha reconocido al muerto, habla de la pareja y de donde venian
+8AA1  980 A=USR(F+28):RETURN
+; Para la gente en general esta SONDEAR
+8AB1  990 U$=USR1("シュン「ふとくていたすうの ひとを あいてにする ばあいは 'ききこみ'と めいれいしてください」"):RETURN
+; Al marinero: por el muerto y, luego, por Todowara
+8AF4  1000 PR$="メ":IFK6THENPR$=PR$+"ヨ
+; Al marinero: por el muerto y, luego, por Todowara
+8B0F  1010 BA=0:GOSUB2130:IFCTHENRETURN
+; Al marinero: por el muerto y, luego, por Todowara
+;    mensaje 56: Marinero: Está en la península de Notsuke. Es como un cementerio de árboles. Pero ese hombre estaba muy triste. Espero que no fuera a matarse...
+8B22  1020 IFF=2THENA=USR(56):K3=1:RETURN
+; Al marinero: por el muerto y, luego, por Todowara
+;    mensaje 55: Marinero: Quería ir al cabo. Le dije que el barco no salía y me preguntó cómo se iba a ver Todowara.
+8B3A  1030 IFM2THENA=USR(55):K6=1:RETURN
+; Al marinero: por el muerto y, luego, por Todowara
+;    mensaje 54: Marinero: Qué me cuenta. No sé de quién me habla, señor policía.
+8B51  1040 A=USR(54):RETURN
+; Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+8B5F  1050 PR$="メ":IFK7THENPR$=PR$+"レ
+; Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+8B7A  1060 BA=0:GOSUB2130:IFCTHENRETURN
+; Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+;    mensaje 73: Hombre: Era la pensión Kagaya. Pero ¿él? ¿No se equivocan, señor policía?
+8B8D  1070 IFF=2THENA=USR(73):K0=1:RETURN
+; Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+;    mensaje 72: Hombre: Compró un oso de madera bastante grande, y se lo llevé yo a la pensión.
+8BA5  1080 IFM3THENA=USR(72):K7=1:RETURN
+; Al de la tienda de recuerdos: les llevo un oso de madera a la pension Kagaya
+;    mensaje 71: Hombre: Vaya, ¿un asesinato en Goko? Pero mis clientes son todos buena gente, ninguno haría algo así.
+8BBC  1090 A=USR(71):RETURN
+; A la duena de la Kagaya: saca el registro
+8BCA  1100 PR$="メ":BA=0:GOSUB2130:IFCTHENRETURN
+; A la duena de la Kagaya: saca el registro
+8BE5  1110 IFYTTHENU$=USR1("おかみ「さあ..どういうひとだったかと きかれても..」"):RETURN
+; A la duena de la Kagaya: saca el registro
+;    mensaje 92: Dueña: ¿La mujer que venía con él? Creo que eran matrimonio. Ahora le traigo el registro... Aquí está. Shiraki no sé qué...
+8C17  1120 IFM4THENA=USR(92):YT=1:RETURN
+; A la duena de la Kagaya: saca el registro
+;    mensaje 91: Jefe, a ver si le coge ya el tranquillo a investigar.
+8C2E  1130 A=USR(91):RETURN
+; En Hakodate, por el barrio de Hotaru
+8C3C  1140 PR$="た":BA=0:GOSUB2130:IFCTHENRETURN
+; En Hakodate, por el barrio de Hotaru
+;    mensaje 108: Jefe, resulta que ese barrio no existe. Esos dos dieron una dirección falsa.
+8C57  1150 A=USR(108):UK=1:RETURN
+; Al fotografo del lago Akan
+8C6A  1160 PR$="メ":BA=115:GOTO2130
+; A Makiko: Shun se pone nervioso
+8C81  1170 IFMITHEN900
+; A Makiko: Shun se pone nervioso
+8C8D  1180 PR$="メ":BA=0:GOSUB2130:IFCTHENRETURN
+; A Makiko: Shun se pone nervioso
+;    mensaje 122: Makiko: ¿Que una mujer ha matado a alguien? ¿Y sospechan de mí?
+;    mensaje 123: ¡N-no, qué va!
+8CA8  1190 A=USR(122):U$=USR1("|"):PRINT:A=USR(123):RETURN
+; Emmy contesta cualquier cosa
+;    mensaje 136: Por aquí no hay nadie más que nosotros.
+8CCB  1200 A=USR(136):RETURN
+; En la Marimoya, antes
+8CD9  1210 PR$="メつ":BA=140:GOTO2130
+; Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+8CF1  1220 PR$="メつ":BA=0:GOSUB2130:IFCTHENRETURN
+; Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+;    mensaje 141: Encargado: Ahora que lo dice, el otro día vino una tropa con pinta de mafiosos. ¿Tendrá que ver?
+8D0D  1230 IFF=2THENA=USR(141):RETURN
+; Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+8D20  1240 IFP2THEN1260
+; Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+;    mensaje 147: Encargado: ¡Ah, sí! Esta mañana ha venido el fotógrafo y ha dejado una foto de ella.
+;    mensaje 148: Encargado: Se la iba a mandar por correo, pero la dirección era falsa. Como creía que seguían aquí, la ha traído.
+;    mensaje 149: ¡Jefe, por fin tenemos una foto de la mujer! La llamaremos «foto B».
+8D2C  1250 A=USR(147):GOSUB2950:A=USR(148):GOSUB2950:A=USR(149):P2=1:RETURN
+; Y despues: el fotografo ha dejado la foto de la mujer. Es la foto B
+8D59  1260 U$=USR1("ばんとう「けいじさんに しゃしん わたしたでしょ? あれ いじょうのことは わたしも わかりませんよ」"):RETURN
+
+; ===== EN EL HOSPITAL =====
+; Tres preguntas a Tokuko Ono: por que le mato, por que un nombre falso, y los otros tres muertos
+;    mensaje 163: Tokuko: Jugó conmigo y luego quiso dejarme tirada. Y si no llego a matarlo, quizá me mataba él a mí. No podía perdonárselo.
+8DA0  1270 U$=USR1("シュン「どうして ころしたのか?」"):GOSUB2950:A=USR(163):GOSUB2950
+; Tres preguntas a Tokuko Ono: por que le mato, por que un nombre falso, y los otros tres muertos
+;    mensaje 164: Tokuko: Lo de Shiraki fue idea suya. Supongo que sabía lo de los asesinatos de Hokkaido y pensó que, con ese nombre, podría matarme y despistar a la policía.
+8DD2  1280 U$=USR1("シュン「なぜ ぎめいを つかったのか?」"):GOSUB2950:A=USR(164):GOSUB2950
+; Tres preguntas a Tokuko Ono: por que le mato, por que un nombre falso, y los otros tres muertos
+;    mensaje 165: Tokuko: Sé lo de esos crímenes. Pero a esos tres no los he visto en mi vida. ¡De verdad! ¡Créame!
+8E08  1290 U$=USR1("シュン「ますだ、いいじま、しらき まで なぜ ころした?"):GOSUB2950:A=USR(165)
+; Fuera de la habitacion, Shun repasa el caso
+;    dibujo: Shun, en el pasillo
+8E43  1300 GOSUB2950:U=USR2(&HDF06)
+; Fuera de la habitacion, Shun repasa el caso
+8E56  1310 FORI=166TO170:A=USR(I):GOSUB2950:NEXT
+; La contrasena de la escena 4, disimulada, y un reto: podra con el culpable?
+8E71  1320 SCREEN1:COLOR15,1,1:CLS:WIDTH 32
+; La contrasena de la escena 4, disimulada, y un reto: podra con el culpable?
+8E87  1330 LOCATE5,5:PRINT"[PASSWORD = ";:A$="し♠<ぇっくう
+; La contrasena de la escena 4, disimulada, y un reto: podra con el culpable?
+8EAD  1340 FORI=1TO7:PRINTCHR$(ASC(MID$(A$,I,1))+96);:NEXT
+; La contrasena de la escena 4, disimulada, y un reto: podra con el culpable?
+8ED2  1350 PRINT"]":PRINT:PRINT"  きみは はんにんを つきとめることが できるか!?
+; Y aqui se queda
+8EFD  1360 GOTO1360
+
+; ===== COGER =====
+; --- coger
+; Sin camara no hay fotos
+8F06  1370 IFSC<7ANDSC<>3THEN1400
+; Sin camara no hay fotos
+;    mensaje 110: ¿Una foto? Si la cámara está rota...
+8F1A  1380 IFCBTHENA=USR(110):RETURN
+; El estado de la gente, el mar de Ojotsk, el catalejo de cien yenes y la fiesta de Monbetsu
+;    mensaje 47: No veo nada que fotografiar.
+8F2C  1390 A=USR(47):RETURN
+; Segun donde este
+8F3A  1400 ONSCGOTO1410,,,1470,1500
+; En Goko: la foto A, del muerto; la media, no
+8F50  1410 PR$="ト":IFS1THENPR$=PR$+"チ
+; En Goko: la foto A, del muerto; la media, no
+8F6B  1420 BA=0:GOSUB2130:IFCTHENRETURN
+; En Goko: la foto A, del muerto; la media, no
+;    mensaje 11: Eso es para el laboratorio. Las pruebas no se tocan.
+8F7E  1430 IFF=2THENA=USR(11):RETURN
+; En Goko: la foto A, del muerto; la media, no
+8F91  1440 IFP1THENU$=USR1("シュン「もう とりました」"):RETURN
+; En Goko: la foto A, del muerto; la media, no
+8FB2  1450 IFF=1ANDCBTHEN1380
+; En Goko: la foto A, del muerto; la media, no
+;    mensaje 10: Entendido, la hago. Como no sabemos cómo se llama, recuérdela como «foto A».
+8FC2  1460 A=USR(10):P1=1:RETURN
+; Una foto al marinero: la camara acaba en el suelo y se rompe
+8FD5  1470 PR$="ト":BA=0:GOSUB2130:IFCTHENRETURN
+; Una foto al marinero: la camara acaba en el suelo y se rompe
+8FF0  1480 IFCBTHEN1380
+; Una foto al marinero: la camara acaba en el suelo y se rompe
+;    mensaje 57: Marinero: ¡Eh! ¡Qué hace! ¡Quite!
+;    mensaje 58: ¡CRASH!
+;    mensaje 59: Vaya, la cámara se ha caído y se ha roto. Por eso no me gusta ir apuntando a la gente. A nadie le hace gracia que un policía le saque fotos porque sí.
+8FFC  1490 A=USR(57):U$=USR1("|"):A=USR(58):GOSUB2950:A=USR(59):CB=1:RETURN
+; En la tienda no dejan hacer fotos
+902F  1500 PR$="トロ":BA=0:GOSUB2130:IFCTHENRETURN
+; En la tienda no dejan hacer fotos
+904B  1510 ONFGOTO1520,1540
+; En la tienda no dejan hacer fotos
+905A  1520 IFCBTHEN1380
+; En la tienda no dejan hacer fotos
+;    mensaje 74: Hombre: Lo siento, dentro de la tienda no se pueden hacer fotos.
+9066  1530 A=USR(74):RETURN
+; El banderin: 300 yenes
+;    mensaje 75: Hombre: ¡Oh, señor policía, qué buen ojo! El banderín son 300 yenes. ¡Muchas gracias!
+;    mensaje 76: Jefe, ¿y para qué lo ha comprado?
+9074  1540 IFPB=0THENA=USR(75):U$=USR1("|"):A=USR(76):PB=1:RETURN
+; Y otro, y otro... Shun lleva la cuenta
+90A0  1550 PB=PB+1:U$=USR1("シュン「また かうんですか? これで"+STR$(PB)+"まいめ ですよ.ボスも かわったひとですね」"):RETURN
+
+; ===== MIRAR =====
+; --- mirar
+; Segun donde este
+90EF  1560 ONSCGOTO1570,1580,470,470,1590,470,1610,1610,1620,1660,,,1670
+; El cadaver, el puesto, la tienda y el banderin
+9125  1570 PR$="セナ":BA=12:GOTO2130
+; El cadaver, el puesto, la tienda y el banderin
+913D  1580 PR$="ニヌナ":BA=32:GOTO2130
+; El cadaver, el puesto, la tienda y el banderin
+9156  1590 PR$="モリ":IFPB>0THENPR$=PR$+"ロ
+; El cadaver, el puesto, la tienda y el banderin
+9174  1600 BA=77:GOTO2130
+; Los lagos; el agua, clara como los ojos de Makiko
+;    mensaje 111: Es el paisaje que ve...
+9183  1610 A=USR(111):RETURN
+; Los lagos; el agua, clara como los ojos de Makiko
+9191  1620 IFMITHEN1610
+; Los lagos; el agua, clara como los ojos de Makiko
+919D  1630 PR$="ちて":BA=0:GOSUB2130:IFCTHENRETURN
+; Los lagos; el agua, clara como los ojos de Makiko
+;    mensaje 124: El lago es transparente... como los ojos de Makiko...
+;    mensaje 125: Makiko: ¡Ay, qué cosas tiene, señor policía!
+91B9  1640 IFF=1THENA=USR(124):U$=USR1("|"):A=USR(125):RETURN
+; Los lagos; el agua, clara como los ojos de Makiko
+;    mensaje 126: Sí, llevo un rato mirando...
+91DF  1650 A=USR(126):RETURN
+; Los lagos; el agua, clara como los ojos de Makiko
+;    mensaje 137: Ya lo ve usted...
+91ED  1660 A=USR(137):RETURN
+; Los lagos; el agua, clara como los ojos de Makiko
+91FB  1670 PR$="セ":BA=158:GOTO2130
+
+; ===== ENSENAR =====
+; --- ensenar
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+9212  1680 BA=0:PR$="ヘホマ":IFP1THENPR$=PR$+"ミ
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+9234  1690 IFSC=9THEN1870
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+9242  1700 IFP2THENPR$=PR$+"ラ
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+;    mensaje 14: ENSEÑAR es para enseñarle algo a alguien. Si lo quiere ver usted, ordene MIRAR.
+9255  1710 IFSC=1ORSC=7THENA=USR(14):RETURN
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+;    mensaje 136: Por aquí no hay nadie más que nosotros.
+926E  1720 IFSC=10ORSC=13THENA=USR(136):RETURN
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+;    mensaje 48: He enseñado las fotos a la gente de aquí, y solo han reconocido la de Shiraki: «¿No es uno que andaba vendiendo por aquí poco después de la guerra?».
+;    mensaje 49: Dicen que aquel vendedor, un buen día, se hizo con un dineral y se fue a Tokio.
+9289  1730 IFSC=3THENA=USR(48):GOSUB2950:A=USR(49):RETURN
+; Las fotos que se tengan: Masuda, Iijima, Shiraki, la A y la B
+92AA  1740 GOSUB2130:IFCTHENRETURN
+; Segun donde este
+92B8  1750 ONSCGOTO,1760,,1800,1820,1840,,1860,,,1900,1920
+; A la del puesto
+92E1  1760 IFF=5THENU$=USR1("オバサン「あ このひとですよ.カップルの おんなのひとのほう..」"):RETURN
+; A la del puesto
+931A  1770 IFF=4ANDM1THENU$=USR1("オバサン「ころされた ひとですね」"):RETURN
+; A la del puesto
+9345  1780 A=USR(F+35):IFF=4THENM1=1
+; Ya
+935D  1790 RETURN
+; Al marinero: el muerto estuvo ahi el dia antes, solo
+9363  1800 A=USR(F+60):IFF=5THENM2=1
+; Ya
+937B  1810 RETURN
+; Al de la tienda: venia con una mujer
+9381  1820 A=USR(79+F):IFF=4THENM3=1
+; Ya
+9399  1830 RETURN
+; A la duena de la Kagaya
+939F  1840 A=USR(92+F):IFF=4THENM4=1
+; Ya
+93B7  1850 RETURN
+; Al fotografo
+;    mensaje 116: Fotógrafo: Hago fotos a tanta gente que no me quedo con las caras. Siento no poder ayudar.
+93BD  1860 A=USR(116):SM=1:RETURN
+; A Makiko
+93D0  1870 IFMITHEN900
+; A Makiko
+93DC  1880 GOSUB2130:IFCTHENRETURN
+; En Susukino no
+;    mensaje 127: Makiko: Ah... ¿este es el hombre al que han matado? Pobre...
+93EA  1890 A=USR(127):RETURN
+; En la Marimoya. Shiraki no fue, pero unos mafiosos preguntaron por el
+93F8  1900 A=USR(F+141):IFF=3THENM5=1
+; Ya
+9410  1910 RETURN
+; La foto B: era ella
+9416  1920 A=USR(149+F):RETURN
+
+; ===== LLAMAR A ALGUIEN =====
+; --- llamar
+; En Todowara, a la policia del distrito
+;    mensaje 159: Llamo por la radio del coche a la policía de la zona.
+;    mensaje 160: Dicen que vienen enseguida.
+9426  1930 IFSC=13THENA=USR(159):FOR U=0 TO 3000:NEXT:U$=USR1("|"):A=USR(160):RETURN
+; Aqui no hay a quien
+;    mensaje 85: ¿Y a quién quiere que llame aquí?
+945C  1940 IFSC=4ORSC=5ORSC>6THENA=USR(85):RETURN
+; En la pension: al encargado o a una geisha, si ya se sabe de la pareja
+947A  1950 IFSC=1ORSC=2THEN2060
+; En la pension: al encargado o a una geisha, si ya se sabe de la pareja
+948D  1960 IFM4=0THENU$=USR1("|シュン「だれを よべと いうんですか?」"):RETURN
+; En la pension: al encargado o a una geisha, si ya se sabe de la pareja
+94BB  1970 PR$="゛゜":BA=0:GOSUB2130:IFCTHENRETURN
+; En la pension: al encargado o a una geisha, si ya se sabe de la pareja
+94D7  1980 IFF=2THEN2010
+; El encargado, con su dibujo: les oyo discutir, y la mujer nombro la Marimoya
+;    dibujo: El encargado de la Kagaya
+94E4  1990 X=PA:PA=&HD21B:U=USR2(PA):K5=1
+; El encargado, con su dibujo: les oyo discutir, y la mujer nombro la Marimoya
+;    mensaje 98: Encargado: ¿Los dos que estuvieron? Cómo no me voy a acordar. Montaron una bronca tremenda en plena noche.
+;    mensaje 99: Encargado: Ella lloraba a gritos: «¡En la Marimoya hiciste lo mismo!». No sé de qué iba la cosa.
+9502  2000 A=USR(98):GOSUB2950:A=USR(99):GOSUB2950:PA=X:U=USR2(PA):RETURN
+; La geisha, con el suyo
+;    dibujo: La fiesta con la geisha
+9530  2010 X=PA:PA=&HCFAC:U=USR2(PA)
+; Y una musica de fiesta
+9549  2020 PR$="S0M9999T180LO":PLAYPR$,PR$
+; Y una musica de fiesta
+956A  2030 PLAY"RBGGL8G-G-GG-E4C4E4EEEG-16E16CEG-4.BB4B4","O3BOEEECCO3BAOCO3A2..OE2..
+; Espera a que acabe
+95B6  2035 IF PLAY(0) THEN 2035
+; Shun bebe, baila y se arrepiente: tres horas perdidas
+95C7  2040 FORI=100TO105:A=USR(I):GOSUB2950:NEXT:PA=X:U=USR2(PA)
+; Ya
+95F0  2050 RETURN
+; En Goko: a los recien casados que encontraron el cuerpo
+95F6  2060 PR$="フ":BA=0:GOSUB2130:IFCTHENRETURN
+; En Goko: a los recien casados que encontraron el cuerpo
+;    mensaje 20: Esos dos no saben nada. Si insistimos, se van a hartar.
+9611  2070 IFHYTHENA=USR(20):RETURN
+; En Goko: a los recien casados que encontraron el cuerpo
+;    dibujo: Los recién casados
+9623  2080 X=PA:PA=&HC6B8:U=USR2(PA)
+; En Goko: a los recien casados que encontraron el cuerpo
+963C  2090 FORI=15TO17:A=USR(I):GOSUB2950:NEXT:A=USR(I)
+; En Goko: a los recien casados que encontraron el cuerpo
+965E  2100 U$=USR1("|ゆみこ「ええ あなた」"):GOSUB2950:PA=X:HY=1:U=USR2(PA):RETURN
+; --- telefonear
+; El verbo TELEFONEAR: aqui no hay telefono, o no hace falta
+;    mensaje 21: Por aquí no veo ningún teléfono.
+9692  2110 IFSC=1ORSC=13THENA=USR(21):RETURN
+; El verbo TELEFONEAR: aqui no hay telefono, o no hace falta
+;    mensaje 35: De momento no veo por qué llamar por teléfono.
+96AC  2120 A=USR(35):RETURN
+
+; ===== LO ELEGIDO EN EL MENU =====
+; --- elige_y_contesta
+; Saca el menu, y el mensaje que toca
+96BA  2130 GOSUB2340:IFCTHENRETURN
+; Saca el menu, y el mensaje que toca
+96C8  2140 M$=MID$(PR$,F,1)
+; Saca el menu, y el mensaje que toca
+96DB  2150 IFBA=0THENRETURN
+; O el mensaje que toca
+96E7  2160 A=USR(BA-1+F):RETURN
+; --- que_verbos_valen
+; En el hospital, solo PREGUNTAR
+96F9  2170 IFSC=14THENV=1:VS(1)=5:RETURN
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9712  2180 V=0:FORI=1TO10
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9722  2190 IFI=6 AND(SC=2ORSC=6ORSC>9)THEN2230
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9741  2200 IFI=3ANDSC>10THEN2230
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9754  2210 IF(I=7ORI=9)*(SC=11ORSC=12)THEN2230
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9775  2220 V=V+1:VS(V)=I
+; Todos, menos COGER, BUSCAR, MIRAR o LLAMAR donde no pegan
+9787  2230 NEXT:RETURN
+
+; ===== LOS MENUS Y EL TECLADO =====
+; --- menu_de_verbos
+; Un numero y la cosa en cada linea
+978F  2240 U$=USR1("`")
+; Un numero y el verbo en cada linea
+979E  2250 FORI=1TOV
+; Un numero y la cosa en cada linea
+97A9  2260 IFJ=0THENPRESET(152,I*8):PRINT #1,RIGHT$(STR$(I),1)
+; Un numero y el verbo en cada linea
+97CD  2270 PRESET(160,I*8):PRINT#1,":";V$(VS(I))
+; Un numero y la cosa en cada linea
+97ED  2280 NEXT
+; Con el mando, un asterisco en la primera
+97F3  2290 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+980F  2300 LOCATEMX,MY:SW=1
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+981F  2310 IFV=10THEN2330
+; SW a 1: es el menu de verbos; lo que sobra, a cero
+982D  2320 FORI=V+1TO10:VS(I)=0:NEXT
+; Ya
+9845  2330 RETURN
+; --- menu_de_cosas
+; Cuantas hay; diez como mucho
+984B  2340 O=LEN(PR$):FORI=1TO10:OS(I)=0:NEXT:IFO>10THENO=10
+; De cada letra, que cosa es
+9876  2350 FORI=1TOO:OS(I)=ASC(MID$(PR$,I,1))-176:NEXT
+; Un numero y la cosa en cada linea
+989C  2360 U$=USR1("`")
+; Un numero y la cosa en cada linea
+98AB  2370 FORI=1TOO
+; Un numero y la cosa en cada linea
+98B6  2380 IF J=0 THENPRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; El nombre de la cosa
+98DB  2390 PRESET(160,I*8):PRINT#1,":";O$(OS(I))
+; Un numero y la cosa en cada linea
+98FB  2400 NEXT
+; Con el mando, un asterisco en la primera
+9901  2410 IFJTHENPRESET(152,8):PRINT#1,"*":SL=1
+; SW a 0: es el menu de cosas
+991D  2420 LOCATEMX,MY:SW=0
+; Adonde? A quien? Que?
+992D  2430 IFVC=1THENU$=USR1("どこに? "):GOTO2460
+; Adonde? A quien? Que?
+994C  2440 IFVC=9THENU$=USR1("だれを? "):GOTO2460
+; Adonde? A quien? Que?
+996B  2450 U$=USR1("なにを? ")
+; --- espera_respuesta
+; Olvida las teclas de antes
+997E  2460 U=USR3(0)
+; Nada elegido todavia
+998A  2470 F=0:C=0:GOSUB2490:IFF+CTHENRETURN
+; Hasta que haya algo elegido, o se arrepienta
+99A2  2480 GOTO2470
+; --- mira_teclado_y_mando
+; Con J se pasa al mando
+99AB  2490 IFJTHEN2660
+; Mira el teclado
+99B6  2500 TM=0
+; Mira el teclado
+99BF  2510 I$=INKEY$:IFI$=""THEN2610
+; J: a partir de ahora, con el mando
+99D3  2520 IFI$="J"ORI$="j"THENJ=1:GOTO2630
+; C: se arrepiente
+99EF  2530 IFI$="c"ORI$="C"THENC=1:U$=USR1("|"):RETURN
+; Solo valen las cifras; el 0 es el diez
+9A13  2540 IFI$<"0"ORI$>"9"THEN2510
+; El 0 es el diez. Verbos o cosas
+9A2A  2550 IFI$="0"THENI$="10"
+; El 0 es el diez. Verbos o cosas
+9A3E  2560 IFSWTHEN2590
+; La cosa elegida, y la escribe
+9A4A  2570 F=OS(VAL(I$)):IFF=0THEN2610
+; La cosa elegida, y la escribe
+9A64  2580 U$=USR1(O$(F)+"|"):F=VAL(I$):RETURN
+; El verbo elegido, y lo escribe
+9A84  2590 F=VS(VAL(I$)):IFF=0THEN2610
+; El verbo elegido, y lo escribe
+9A9E  2600 U$=USR1(V$(F)+"|"):GOTO2620
+; Ocho vueltas sin nada, y sale
+9AB8  2610 TM=TM+1:IFTM<8THEN2510
+; Ya
+9ACE  2620 RETURN
+; Otra vez con los numeros
+9AD4  2630 LINE(152,0)-(159,119),1,BF
+; La barra o el boton
+9AED  2640 '
+; El asterisco en el primero
+9AF5  2650 SL=1:PRESET(152,8):PRINT#1,"*
+; El asterisco en el primero
+9B0D  2660 I=0
+; La palanca y el boton del mando 1
+9B15  2670 S=STICK(1):T=STRIG(1)
+; J: otra vez con el teclado
+9B29  2680 I$=INKEY$:IFI$="J"ORI$="j"THEN2900
+; C o el segundo boton: se arrepiente
+9B45  2690 IFI$="c"ORI$="C"ORSTRIG(3)THENC=1:U$=USR1("|"):RETURN
+; Nada, o solo la palanca
+9B6F  2700 IFS+T=0THEN2880
+; Nada, o solo la palanca
+9B7E  2710 IFT=0THEN2740
+; El boton: el que tiene el asterisco
+9B8B  2720 IFSWTHENF=VS(SL):U$=USR1(V$(F)+"|"):RETURN
+; La cosa que tiene el asterisco
+9BAF  2730 F=OS(SL):U$=USR1(O$(F)+"|"):F=SL:I$=STR$(F):RETURN
+; La barra o el boton
+9BDD  2740 '
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9BE5  2750 IFS<>1THEN2810
+; Hacia abajo, lo mismo
+9BF3  2760 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9C0C  2770 SL=SL-1
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9C18  2780 IFSL<1ANDSWTHENSL=V
+; Hacia arriba: quita el asterisco, sube uno y lo pone. Del primero, al ultimo
+9C2A  2790 IFSL<1ANDSW=0THENSL=O
+; Hacia abajo, lo mismo
+9C3E  2800 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Hacia abajo, lo mismo
+9C58  2810 IFS<>5THEN2870
+; Hacia abajo, lo mismo
+9C66  2820 PRESET(152,SL*8):COLOR1:PRINT#1,"*
+; Hacia abajo, lo mismo
+9C7F  2830 SL=SL+1
+; Hacia abajo, lo mismo
+9C8B  2840 IFSL>VANDSWTHENSL=1
+; Hacia abajo, lo mismo
+9C9D  2850 IFSL>OANDSW=0THENSL=1
+; Hacia abajo, lo mismo
+9CB1  2860 PRESET(152,SL*8):COLOR15:PRINT#1,"*
+; Recupera el sitio de la pantalla
+9CCB  2870 LOCATEMX,MY
+; Cinco vueltas, y sale
+9CD6  2880 I=I+1:IFI<5THEN2670
+; Ya
+9CE9  2890 RETURN
+; Otra vez con los numeros
+9CEF  2900 LINE(152,0)-(159,119),1,BF
+; Otra vez con los numeros
+9D08  2910 X=O:IFSWTHENX=V:GOTO2920
+; Otra vez con los numeros
+9D1D  2920 FORI=1TOX
+; Otra vez con los numeros
+9D28  2930 PRESET(152,I*8):PRINT#1,RIGHT$(STR$(I),1)
+; Otra vez con los numeros
+9D46  2940 NEXT:J=0:GOTO2490
+; --- espera_el_boton
+; El letrero de apretar la barra
+9D55  2950 U$=USR1("|[PUSH SPACE]")
+; La barra o el boton
+9D70  2960 S=STRIG(0)+STRIG(1):IFS=0THEN2960
+; La barra o el boton
+9D8B  2970 U$=USR1("|"):RETURN
+; Los trece sitios
+9D9C  2980 DATAしれとこごこ,ちゅうしゃじょう,ウトロの まち,ウトロこう,おみやげや,かがやりょかん,はこだての まち
+; Los trece sitios
+9DDB  2990 DATAあかんこ,ましゅうこ,くっしゃろこ,まりもや,のつけ はんとう,びょういん,したい,しいん,したいの ふく
+; Y los nombres de las demas cosas
+9E17  3000 DATAストッキング,もくげきしゃ,きょうき,しゃしん,あたりの ようす,ばいてん,オバサン,ガイシャAのクルマ
+; Y los nombres de las demas cosas
+9E56  3010 DATAガイシャ Aのこと,あやしいひとのこと,カップルのこと,したいのはっけんしゃ,ますだのしゃしん,いいじまのしゃしん
+; Y los nombres de las demas cosas
+9E99  3020 DATAしらきのしゃしん,しゃしんA,まちなみ,はんにんらしい ひと,みせのひと,ふね,せんいん,トドワラのこと
+; Y los nombres de las demas cosas
+9ED4  3030 DATA Bこの しゃしん,みせの なか,なにか オミヤゲ,りょかんのこと,ペナント,おかみ,やどちょう,ばんとう
+; Y los nombres de las demas cosas
+9F13  3040 DATAゲイシャ,ほたるまち,みずうみ,かんこうきゃく,まきこ,かんばん
+; Los diez verbos
+9F3C  3050 DATAいけ,しらべろ,さがせ,ききこみ,きけ,とれ,みろ,みせろ,よべ,でんわ
+; --- al_parar
+; Lo que haria CTRL y STOP: pitar
+9F6A  10000 BEEP:RETURN
